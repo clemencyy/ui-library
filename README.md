@@ -102,6 +102,8 @@ here's everything you can call on it:
 | `window:showLoader(options)` | plays a loader again whenever you want |
 | `library:notify(config)` | shows a notification in the bottom right. see notifications |
 | `library:unload()` | deletes the whole ui and stops everything it was running |
+| `library:setAccent(color, instant)` | changes the accent colour of the whole ui live. takes a Color3 or a hex string. see accent colour |
+| `library:onAccentChanged(callback)` | runs your function whenever the accent changes. it gets the new colour and the old one |
 
 ```lua
 window:setToggleKey(Enum.KeyCode.RightControl)
@@ -442,6 +444,55 @@ flags work on elements anywhere: normal tabs, sections, groupboxes, sub-tabs, an
 | player picker | a username, or a list of usernames for multi |
 
 when you load a keybind flag, its `changedCallback` runs too (unless you skip callbacks).
+
+## accent colour
+
+the accent is the colour used for toggles, slider fills, checkbox fills, the little bars next to selected options, the underline on sub-tabs, hold buttons, and so on. it starts out as gold, and `library:setAccent(color)` changes it everywhere at once, while the ui is open.
+
+```lua
+library:setAccent(Color3.fromRGB(90, 140, 255))
+library:setAccent("#5A8CFF")
+library:setAccent(Color3.fromRGB(255, 80, 80), true)
+```
+
+- `color` can be a `Color3` or a hex code like `"#5A8CFF"`.
+
+- by default everything fades to the new colour over about a third of a second. pass `true` as the second argument to make it change instantly, which is better if you're calling it a lot (like from a colour picker).
+
+- text drawn on top of the accent (the tick in a checkbox, the text on a hold button, the knob on an enabled toggle) switches between black and white on its own, so it stays readable on any colour you pick.
+
+- elements made after you change the accent use the new colour straight away, so you can call `setAccent` at any point.
+
+- colour pickers are skipped on purpose, since their colour belongs to the person using them. otherwise a picker that happened to match your accent would change when the accent did.
+
+### hooking it up to a colour picker
+
+this is the most common use: let people pick their own accent.
+
+```lua
+settings:createColorPicker({
+	title = "accent colour",
+	default = library.theme.accent,
+	flag = "accent",
+	callback = function(color)
+		library:setAccent(color, true)
+	end,
+})
+```
+
+since it has a flag, the accent gets saved and loaded with the config box too.
+
+### reacting to changes
+
+if you have your own gui objects that should follow the accent, use `library:onAccentChanged`:
+
+```lua
+library:onAccentChanged(function(new, old)
+	myCustomFrame.BackgroundColor3 = new
+end)
+```
+
+you can read the current accent any time with `library.theme.accent`. you can also set the starting colour before anything is made, by changing `library.theme.accent` right after you load the library.
 
 ## sections
 
