@@ -1344,7 +1344,7 @@ function builder.dialog(container)
 
 		local timer = utility.create("Frame", {
 			Name = "timer",
-			BackgroundColor3 = style and style.color or accent,
+			BackgroundColor3 = style and style.color or library.theme.accent,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
@@ -1584,7 +1584,7 @@ library.buttonTypes = {
 	accent = setmetatable({}, {
 		__index = function(_, key)
 			local accent = library.theme.accent
-			local ink = utility.contrast(accent)
+			local ink = utility.contrast(library.theme.accent)
 			if key == "fill" then
 				return accent
 			elseif key == "label" then
@@ -3548,7 +3548,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -4157,7 +4157,7 @@ function library.new(config)
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 6, 0.5, 0),
 							Size = UDim2.new(0, 2, 0, 0),
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							ZIndex = 11,
 						}, {
@@ -4971,7 +4971,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -6292,7 +6292,7 @@ function library.new(config)
 			local duration = config.duration or 1
 			local hint = config.text or "hold"
 			local accent = library.theme.accent
-			local ink = utility.contrast(accent)
+			local ink = utility.contrast(library.theme.accent)
 			local quart = Enum.EasingStyle.Quart
 			local out = Enum.EasingDirection.Out
 
@@ -6309,7 +6309,7 @@ function library.new(config)
 			local fill = utility.create("Frame", {
 				Name = "fill",
 				Size = UDim2.new(0, 0, 1, 0),
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				ZIndex = 12,
@@ -6320,7 +6320,7 @@ function library.new(config)
 
 			local glow = utility.create("UIShadow", {
 				Name = "glow",
-				Color = accent,
+				Color = library.theme.accent,
 				Transparency = 1,
 				BlurRadius = UDim.new(0, 18),
 				Spread = UDim2.new(0, 0, 0, 0),
@@ -9000,7 +9000,7 @@ function library.new(config)
 					Position = UDim2.new(0, 0, 1, 0),
 					Size = UDim2.fromOffset(0, 2),
 					BorderSizePixel = 0,
-					BackgroundColor3 = accent,
+					BackgroundColor3 = library.theme.accent,
 					ZIndex = 12,
 					Parent = bar,
 				}, {
@@ -9887,7 +9887,6 @@ function library.new(config)
 	local currentResults = {}
 	local white = Color3.fromRGB(255,255,255)
 	local gray = Color3.fromRGB(100,100,100)
-	local accent = Color3.fromRGB(255,195,9)
 	local medium = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
 	local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 
@@ -10050,7 +10049,7 @@ function library.new(config)
 
 	local function flash(frame)
 		local stroke = utility.create("UIStroke", {
-			Color = accent,
+			Color = library.theme.accent,
 			Thickness = 1.5,
 			Transparency = 0,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -10168,7 +10167,7 @@ function library.new(config)
 			}),
 			utility.create("Frame", {
 				Name = "bar",
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
 				AnchorPoint = Vector2.new(0,0.5),
 				Position = UDim2.new(0,6,0.5,0),
@@ -10427,7 +10426,7 @@ function library.new(config)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 6, 0.5, -6),
 			Size = UDim2.fromOffset(6, 6),
-			BackgroundColor3 = accent,
+			BackgroundColor3 = library.theme.accent,
 			BorderSizePixel = 0,
 			Visible = false,
 			ZIndex = 16,
@@ -12419,7 +12418,7 @@ function library.new(config)
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0.5, 34),
 				Size = UDim2.fromOffset(0, 2),
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
 				ZIndex = 205,
 				Parent = brand,
@@ -12510,7 +12509,7 @@ function library.new(config)
 
 		local fill = utility.create("Frame", {
 			Name = "fill",
-			BackgroundColor3 = accent,
+			BackgroundColor3 = library.theme.accent,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Size = UDim2.fromScale(0, 1),
