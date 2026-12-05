@@ -12826,6 +12826,90 @@ function library.new(config)
 	return window
 end
 
+--------------------------------------
+-- accent ----------------------------
+--------------------------------------
+
+library.accentCallbacks = {}
+
+local function sameColor(a, b)
+	return math.abs(a.R - b.R) < 0.002 and math.abs(a.G - b.G) < 0.002 and math.abs(a.B - b.B) < 0.002
+end
+
+function library:setAccent(color, instant)
+	if typeof(color) == "string" then
+		color = Color3.fromHex(color)
+	end
+	if typeof(color) ~= "Color3" then return end
+
+	local old = library.theme.accent
+	library.theme.accent = color
+	if sameColor(old, color) then return end
+
+	local window = library.window
+	if not window or not window.screen then return end
+
+	local oldInk, newInk = utility.contrast(old), utility.contrast(color)
+	local oldKnob, newKnob = utility.knob(old), utility.knob(color)
+
+	local function apply(inst, property, goal)
+		if instant then
+			inst[property] = goal
+		else
+			utility.tween(inst, 0.35, {[property] = goal}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+		end
+	end
+
+	local function consider(inst)
+		-- color picker values are user colors, not accent
+		if inst.Name == "colorPicker" or inst:FindFirstAncestor("colorPicker") then return end
+
+		if inst:IsA("GuiObject") then
+			if sameColor(inst.BackgroundColor3, old) then
+				-- enabled toggle: knob color depends on accent contrast
+				if inst.Name == "toggleBg" then
+					local knob = inst:FindFirstChild("knob")
+					if knob then apply(knob, "BackgroundColor3", newKnob) end
+				end
+				apply(inst, "BackgroundColor3", color)
+			end
+		end
+
+		if inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
+			if sameColor(inst.ImageColor3, old) then
+				apply(inst, "ImageColor3", color)
+			end
+		end
+
+		if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+			if sameColor(inst.TextColor3, old) then
+				apply(inst, "TextColor3", color)
+			elseif sameColor(inst.TextColor3, oldInk) and (inst.Name == "check" or inst:FindFirstAncestor("overlay")) then
+				-- text drawn on top of an accent fill (checkbox tick, hold button)
+				apply(inst, "TextColor3", newInk)
+			end
+		end
+
+		if inst:IsA("UIStroke") or inst:IsA("UIShadow") then
+			if sameColor(inst.Color, old) then
+				apply(inst, "Color", color)
+			end
+		end
+	end
+
+	for _, inst in window.screen:GetDescendants() do
+		consider(inst)
+	end
+
+	for _, callback in library.accentCallbacks do
+		task.spawn(callback, color, old)
+	end
+end
+
+function library:onAccentChanged(callback)
+	table.insert(library.accentCallbacks, callback)
+end
+
 
 --------------------------------------
 -- unload ----------------------------
