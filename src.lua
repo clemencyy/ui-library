@@ -22,9 +22,6 @@ local workspace = game:GetService("Workspace")
 --------------------------------------
 
 local player = players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid = character:FindFirstChildWhichIsA("Humanoid")
-
 local mouse = player:GetMouse()
 
 
