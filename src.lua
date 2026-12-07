@@ -3024,11 +3024,18 @@ function library.new(config)
 					ClipsDescendants = true,
 
 				}, {
-					utility.create("Frame", {
+					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
 						BackgroundTransparency = 1,
 						Name = "list",
 						Position = UDim2.new(0, 5, 0, 50),
+						CanvasSize = UDim2.new(0, 0, 0, 0),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollBarThickness = 3,
+						ScrollBarImageColor3 = Color3.fromRGB(60, 60, 60),
+						VerticalScrollBarInset = Enum.ScrollBarInset.None,
+						ElasticBehavior = Enum.ElasticBehavior.Never,
 						Visible = true,
 						ZIndex = 1,
 						BackgroundColor3 = Color3.fromRGB(25, 25, 25),
@@ -3456,6 +3463,15 @@ function library.new(config)
 
 			update = function(animate)
 				local listHeight = listFrame.UIListLayout.AbsoluteContentSize.Y + 10
+				if expanded then
+					local cap = config.maxHeight or 200
+					local tabScroll = dropdownFrame:FindFirstAncestorWhichIsA("ScrollingFrame")
+					if tabScroll then
+						local room = tabScroll.AbsolutePosition.Y + tabScroll.AbsoluteSize.Y - dropdownFrame.AbsolutePosition.Y - 62
+						cap = math.min(cap, math.max(70, room))
+					end
+					listHeight = math.min(listHeight, cap)
+				end
 				local totalHeight = listHeight - (description and 0 or -10)
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
@@ -3488,6 +3504,7 @@ function library.new(config)
 					task.delay(0.5, function()
 						if not expanded then
 							dropdownFrame.ZIndex = 15
+							listFrame.CanvasPosition = Vector2.zero
 						end
 					end)
 				end
@@ -3712,7 +3729,6 @@ function library.new(config)
 					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					utility.openRoom(optionsFrame)
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
@@ -3721,7 +3737,6 @@ function library.new(config)
 				elseif library.popupOwner == dropdownFrame then
 					library.popupOwner = nil
 					library.popupFrame = nil
-					utility.closeRoom()
 					library.closePopup = nil
 				end
 				update(true)
@@ -4493,11 +4508,18 @@ function library.new(config)
 					ClipsDescendants = true,
 
 				}, {
-					utility.create("Frame", {
+					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
 						BackgroundTransparency = 1,
 						Name = "list",
 						Position = UDim2.new(0, 5, 0, 50),
+						CanvasSize = UDim2.new(0, 0, 0, 0),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollBarThickness = 3,
+						ScrollBarImageColor3 = Color3.fromRGB(60, 60, 60),
+						VerticalScrollBarInset = Enum.ScrollBarInset.None,
+						ElasticBehavior = Enum.ElasticBehavior.Never,
 						Visible = true,
 						ZIndex = 1,
 						BackgroundColor3 = Color3.fromRGB(25, 25, 25),
@@ -4879,6 +4901,15 @@ function library.new(config)
 
 			update = function(animate)
 				local listHeight = listFrame.UIListLayout.AbsoluteContentSize.Y + 10
+				if expanded then
+					local cap = config.maxHeight or 200
+					local tabScroll = dropdownFrame:FindFirstAncestorWhichIsA("ScrollingFrame")
+					if tabScroll then
+						local room = tabScroll.AbsolutePosition.Y + tabScroll.AbsoluteSize.Y - dropdownFrame.AbsolutePosition.Y - 62
+						cap = math.min(cap, math.max(70, room))
+					end
+					listHeight = math.min(listHeight, cap)
+				end
 				local totalHeight = listHeight - (description and 0 or -10)
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
@@ -4911,6 +4942,7 @@ function library.new(config)
 					task.delay(0.5, function()
 						if not expanded then
 							dropdownFrame.ZIndex = 15
+							listFrame.CanvasPosition = Vector2.zero
 						end
 					end)
 				end
@@ -5133,7 +5165,6 @@ function library.new(config)
 					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					utility.openRoom(optionsFrame)
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
@@ -5142,7 +5173,6 @@ function library.new(config)
 				elseif library.popupOwner == dropdownFrame then
 					library.popupOwner = nil
 					library.popupFrame = nil
-					utility.closeRoom()
 					library.closePopup = nil
 				end
 				update(true)
