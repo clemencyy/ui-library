@@ -4619,48 +4619,6 @@ function library.new(config)
 			local optionsFrame = dropdownFrame.options
 			optionsFrame.Active = true
 			local listFrame = optionsFrame.list 
-			local screenGui = dropdownFrame:FindFirstAncestorWhichIsA("ScreenGui")
-			local popupLayer = screenGui and screenGui:FindFirstChild("dropdownLayer")
-			if screenGui and not popupLayer then
-				popupLayer = utility.create("Frame", {
-					Name = "dropdownLayer",
-					BackgroundTransparency = 1,
-					Size = UDim2.fromScale(1, 1),
-					Position = UDim2.fromScale(0, 0),
-					ClipsDescendants = false,
-					Active = false,
-					ZIndex = 1000,
-					Parent = screenGui,
-				})
-			end
-			local optionsParent = optionsFrame.Parent
-			local optionsPosition = optionsFrame.Position
-			local optionsSize = optionsFrame.Size
-			local popupPositionConn
-
-			local function moveOptionsToLayer()
-				if not popupLayer then return end
-				optionsFrame.Parent = popupLayer
-				optionsFrame.AnchorPoint = Vector2.zero
-				optionsFrame.Position = UDim2.fromOffset(dropdownFrame.AbsolutePosition.X + dropdownFrame.AbsoluteSize.X - 198, dropdownFrame.AbsolutePosition.Y + 7)
-				optionsFrame.Size = UDim2.fromOffset(190, optionsFrame.AbsoluteSize.Y)
-				optionsFrame.ZIndex = 1000
-				if popupPositionConn then popupPositionConn:Disconnect() end
-				popupPositionConn = runService.RenderStepped:Connect(function()
-					if not expanded or not dropdownFrame.Parent then return end
-					optionsFrame.Position = UDim2.fromOffset(dropdownFrame.AbsolutePosition.X + dropdownFrame.AbsoluteSize.X - 198, dropdownFrame.AbsolutePosition.Y + 7)
-				end)
-			end
-
-			local function moveOptionsBack()
-				if popupPositionConn then popupPositionConn:Disconnect(); popupPositionConn = nil end
-				optionsFrame.Parent = optionsParent
-				optionsFrame.AnchorPoint = Vector2.zero
-				optionsFrame.Position = optionsPosition
-				optionsFrame.Size = optionsSize
-				optionsFrame.ZIndex = 15
-			end
-
 
 			local titleLabel = dropdownFrame.title
 			titleLabel.Text = title
@@ -4909,11 +4867,13 @@ function library.new(config)
 			end
 
 			local update
-			local toggleExpand
 
 			local function closeAfterPick()
 				task.delay(0.12, function()
-					if expanded and toggleExpand then toggleExpand() end
+					if expanded then
+						expanded = false
+						update(true)
+					end
 				end)
 			end
 
@@ -4922,9 +4882,9 @@ function library.new(config)
 				local totalHeight = listHeight - (description and 0 or -10)
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
-				local targetSize = popupLayer and expanded and UDim2.fromOffset(190, totalHeight)
-					or (stacked and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15)) or UDim2.new(0, 190, 1, expanded and totalHeight or -15))
-				utility.tween(optionsFrame, 0.5, {Size = targetSize}, quint, out)
+				utility.tween(optionsFrame, 0.5, {
+					Size = stacked and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15)) or UDim2.new(0, 190, 1, expanded and totalHeight or -15)
+				}, quint, out)
 
 				utility.tween(listFrame, 0.5, {
 					Size = expanded and UDim2.new(1, -10, 0, listHeight) or UDim2.new(1, -10, 0, 0)
@@ -5165,14 +5125,13 @@ function library.new(config)
 				searchBox:GetPropertyChangedSignal("Text"):Connect(filter)
 			end
 
-			toggleExpand = function()
-					expanded = not expanded
+			local function toggleExpand()
+				expanded = not expanded
 				if expanded then
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
 					library.popupOwner = dropdownFrame
-					moveOptionsToLayer()
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
 					library.closePopup = function()
@@ -5183,7 +5142,6 @@ function library.new(config)
 				elseif library.popupOwner == dropdownFrame then
 					library.popupOwner = nil
 					library.popupFrame = nil
-					moveOptionsBack()
 					utility.closeRoom()
 					library.closePopup = nil
 				end
@@ -5205,10 +5163,6 @@ function library.new(config)
 					end
 				end
 			end
-
-			dropdownFrame.Destroying:Connect(function()
-				if popupPositionConn then popupPositionConn:Disconnect(); popupPositionConn = nil end
-			end)
 
 			local conn1,conn2
 
