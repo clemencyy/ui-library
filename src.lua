@@ -336,7 +336,7 @@ function utility.makeRoom(popup)
 		local natural = scroll.AbsoluteCanvasSize.Y - (spacer.Visible and (spacer.Size.Y.Offset + gap()) or 0)
 		local bottom = popup.AbsolutePosition.Y
 			+ popup.AbsoluteSize.Y
-			- scroll.AbsolutePosition.Y
+		- scroll.AbsolutePosition.Y
 			+ scroll.CanvasPosition.Y
 			+ 12
 		local need = math.max(0, math.ceil(bottom - natural - gap()))
@@ -418,15 +418,12 @@ function utility.editBox(props)
 		Parent = props.Parent,
 	}, {
 		utility.create("UICorner", { CornerRadius = UDim.new(0, 4) }),
-		utility.create(
-			"UIStroke",
-			{
-				Name = "UIStroke",
-				Color = Color3.fromRGB(25, 25, 25),
-				Thickness = 1,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			}
-		),
+		utility.create("UIStroke", {
+			Name = "UIStroke",
+			Color = Color3.fromRGB(25, 25, 25),
+			Thickness = 1,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		}),
 		utility.create("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
 		utility.create("UIShadow", {
 			Offset = UDim2.new(0, 0, 0, 0),
@@ -1339,16 +1336,13 @@ function builder.dialog(container)
 				Parent = card,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						Transparency = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					Transparency = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 			})
 			fieldBox = utility.create("TextBox", {
 				Name = "box",
@@ -2025,15 +2019,12 @@ function builder.notification(screen)
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 					utility.create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = look.stroke or look.fill,
-							Thickness = look.stroke and 1 or 0,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = look.stroke or look.fill,
+						Thickness = look.stroke and 1 or 0,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
 				})
 				button.MouseEnter:Connect(function()
 					utility.tween(
@@ -2501,25 +2492,19 @@ function library.new(config)
 		Parent = screen,
 	}, {
 		utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
-		utility.create(
-			"UIStroke",
-			{
-				Name = "UIStroke",
-				Color = Color3.fromRGB(25, 25, 25),
-				Thickness = 1,
-				Transparency = 1,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-			}
-		),
-		utility.create(
-			"UIPadding",
-			{
-				PaddingTop = UDim.new(0, 7),
-				PaddingBottom = UDim.new(0, 7),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
-			}
-		),
+		utility.create("UIStroke", {
+			Name = "UIStroke",
+			Color = Color3.fromRGB(25, 25, 25),
+			Thickness = 1,
+			Transparency = 1,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+		}),
+		utility.create("UIPadding", {
+			PaddingTop = UDim.new(0, 7),
+			PaddingBottom = UDim.new(0, 7),
+			PaddingLeft = UDim.new(0, 10),
+			PaddingRight = UDim.new(0, 10),
+		}),
 		utility.create("TextLabel", {
 			Name = "text",
 			BackgroundTransparency = 1,
@@ -3484,16 +3469,13 @@ function library.new(config)
 					Parent = optionsFrame.list,
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = Color3.fromRGB(25, 25, 25),
-							Thickness = 1,
-							Transparency = 1,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						Transparency = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+					}),
 					utility.create("ImageLabel", {
 						Name = "icon",
 						BackgroundTransparency = 1,
@@ -3740,7 +3722,9 @@ function library.new(config)
 					end
 					local buttonTop = button.AbsolutePosition.Y
 					local buttonBottom = buttonTop + button.AbsoluteSize.Y
-					local inInitialViewport = button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom
+					local inInitialViewport = button.Visible
+						and buttonBottom > viewportTop
+						and buttonTop < viewportBottom
 					if visible and staggered and inInitialViewport then
 						visibleIndex += 1
 						hideOptionInstantly(button)
@@ -3791,7 +3775,7 @@ function library.new(config)
 				local stacked = dropdownFrame:GetAttribute("stacked")
 				utility.tween(optionsFrame, 0.5, {
 					Size = stacked
-							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+						and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
 						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
@@ -4064,9 +4048,7 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					if parentScroll then
-						parentScroll.ScrollingEnabled = false
-					end
+					
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -4091,7 +4073,8 @@ function library.new(config)
 				update(true)
 				if expanded then
 					local searchOffset = searchBox and 0.05 or 0
-					local animationDuration = math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
+					local animationDuration =
+						math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
 					task.delay(animationDuration, function()
 						if expanded and scrollToken == currentScrollToken and listFrame.Parent then
 							listFrame.ScrollingEnabled = true
@@ -4393,15 +4376,12 @@ function library.new(config)
 						Parent = frame,
 					}, {
 						utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-						utility.create(
-							"UIStroke",
-							{
-								Name = "UIStroke",
-								Color = Color3.fromRGB(25, 25, 25),
-								Thickness = 1,
-								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							}
-						),
+						utility.create("UIStroke", {
+							Name = "UIStroke",
+							Color = Color3.fromRGB(25, 25, 25),
+							Thickness = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}),
 						utility.create("ImageLabel", {
 							Name = "icon",
 							BackgroundTransparency = 1,
@@ -4455,15 +4435,12 @@ function library.new(config)
 						"UIListLayout",
 						{ Name = "UIListLayout", Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }
 					),
-					utility.create(
-						"UIPadding",
-						{
-							PaddingTop = UDim.new(0, 1),
-							PaddingBottom = UDim.new(0, 1),
-							PaddingLeft = UDim.new(0, 1),
-							PaddingRight = UDim.new(0, 6),
-						}
-					),
+					utility.create("UIPadding", {
+						PaddingTop = UDim.new(0, 1),
+						PaddingBottom = UDim.new(0, 1),
+						PaddingLeft = UDim.new(0, 1),
+						PaddingRight = UDim.new(0, 6),
+					}),
 				})
 
 				local empty = utility.create("TextLabel", {
@@ -4584,15 +4561,12 @@ function library.new(config)
 						Parent = scroll,
 					}, {
 						utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-						utility.create(
-							"UIStroke",
-							{
-								Name = "UIStroke",
-								Color = Color3.fromRGB(25, 25, 25),
-								Thickness = 1,
-								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							}
-						),
+						utility.create("UIStroke", {
+							Name = "UIStroke",
+							Color = Color3.fromRGB(25, 25, 25),
+							Thickness = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}),
 						utility.create("Frame", {
 							Name = "bar",
 							AnchorPoint = Vector2.new(0, 0.5),
@@ -5148,16 +5122,13 @@ function library.new(config)
 					Parent = optionsFrame.list,
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = Color3.fromRGB(25, 25, 25),
-							Thickness = 1,
-							Transparency = 1,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						Transparency = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+					}),
 					utility.create("ImageLabel", {
 						Name = "icon",
 						BackgroundTransparency = 1,
@@ -5397,7 +5368,9 @@ function library.new(config)
 					end
 					local buttonTop = button.AbsolutePosition.Y
 					local buttonBottom = buttonTop + button.AbsoluteSize.Y
-					local inInitialViewport = button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom
+					local inInitialViewport = button.Visible
+						and buttonBottom > viewportTop
+						and buttonTop < viewportBottom
 					if visible and staggered and inInitialViewport then
 						visibleIndex += 1
 						hideOptionInstantly(button)
@@ -5448,7 +5421,7 @@ function library.new(config)
 				local stacked = dropdownFrame:GetAttribute("stacked")
 				utility.tween(optionsFrame, 0.5, {
 					Size = stacked
-							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+						and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
 						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
@@ -5719,9 +5692,6 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					if parentScroll then
-						parentScroll.ScrollingEnabled = false
-					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -5746,7 +5716,8 @@ function library.new(config)
 				update(true)
 				if expanded then
 					local searchOffset = searchBox and 0.05 or 0
-					local animationDuration = math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
+					local animationDuration =
+						math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
 					task.delay(animationDuration, function()
 						if expanded and scrollToken == currentScrollToken and listFrame.Parent then
 							listFrame.ScrollingEnabled = true
@@ -6014,13 +5985,10 @@ function library.new(config)
 			if type(config.marks) == "table" then
 				for label, markValue in config.marks do
 					if type(markValue) == "table" then
-						table.insert(
-							marks,
-							{
-								label = tostring(markValue.label or markValue[2]),
-								value = markValue.value or markValue[1],
-							}
-						)
+						table.insert(marks, {
+							label = tostring(markValue.label or markValue[2]),
+							value = markValue.value or markValue[1],
+						})
 					else
 						table.insert(marks, { label = tostring(label), value = markValue })
 					end
@@ -6568,7 +6536,7 @@ function library.new(config)
 					local scale = displayLabel.TextBounds.X / full
 					local textStart = displayLabel.AbsolutePosition.X
 						+ displayLabel.AbsoluteSize.X
-						- displayLabel.TextBounds.X
+					- displayLabel.TextBounds.X
 					if input.Position.X < textStart + lowWidth * scale then
 						side = "low"
 					end
@@ -9412,14 +9380,11 @@ function library.new(config)
 							ZIndex = 10,
 							Parent = columns,
 						}, {
-							utility.create(
-								"UIListLayout",
-								{
-									Name = "UIListLayout",
-									Padding = UDim.new(0, 8),
-									SortOrder = Enum.SortOrder.LayoutOrder,
-								}
-							),
+							utility.create("UIListLayout", {
+								Name = "UIListLayout",
+								Padding = UDim.new(0, 8),
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}),
 						})
 					end
 					local sideDepth = zSync(columns, columns)
@@ -9448,15 +9413,12 @@ function library.new(config)
 					Parent = column,
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = Color3.fromRGB(15, 15, 15),
-							Thickness = 1,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = Color3.fromRGB(15, 15, 15),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
 				})
 				local top = utility.create("Frame", {
 					Name = "top",
@@ -10350,14 +10312,11 @@ function library.new(config)
 						ZIndex = 10,
 						Parent = container,
 					}, {
-						utility.create(
-							"UIListLayout",
-							{
-								Name = "UIListLayout",
-								Padding = UDim.new(0, padding),
-								SortOrder = Enum.SortOrder.LayoutOrder,
-							}
-						),
+						utility.create("UIListLayout", {
+							Name = "UIListLayout",
+							Padding = UDim.new(0, padding),
+							SortOrder = Enum.SortOrder.LayoutOrder,
+						}),
 					})
 					pages[name] = page
 					window.subPageSelectors = window.subPageSelectors or {}
@@ -10458,9 +10417,9 @@ function library.new(config)
 					local mark = #library.connections
 					local result = method(self, config, ...)
 					local flag = type(config) == "table"
-							and config.flag ~= nil
-							and type(result) == "table"
-							and tostring(config.flag)
+						and config.flag ~= nil
+						and type(result) == "table"
+						and tostring(config.flag)
 						or nil
 					if flag then
 						library:registerFlag(flag, key, result)
@@ -10793,15 +10752,12 @@ function library.new(config)
 				Parent = holder,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 4) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 				utility.create("UIShadow", {
 					Name = "UIShadow",
 					Offset = UDim2.new(0, 0, 0, 0),
@@ -11418,7 +11374,7 @@ function library.new(config)
 				entry.frame.Parent
 				and (
 					string.find(string.lower(entry.title), query, 1, true)
-					or string.find(string.lower(entry.description), query, 1, true)
+						or string.find(string.lower(entry.description), query, 1, true)
 				)
 			then
 				table.insert(currentResults, entry)
@@ -11531,7 +11487,7 @@ function library.new(config)
 			and window.isOpen
 			and (
 				userInputService:IsKeyDown(Enum.KeyCode.LeftControl)
-				or userInputService:IsKeyDown(Enum.KeyCode.RightControl)
+					or userInputService:IsKeyDown(Enum.KeyCode.RightControl)
 			)
 		then
 			window:openSearch()
@@ -11696,16 +11652,13 @@ function library.new(config)
 			Enabled = true,
 		}),
 		utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-		utility.create(
-			"UIStroke",
-			{
-				Name = "UIStroke",
-				Color = Color3.fromRGB(20, 20, 20),
-				Thickness = 1,
-				Transparency = 1,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			}
-		),
+		utility.create("UIStroke", {
+			Name = "UIStroke",
+			Color = Color3.fromRGB(20, 20, 20),
+			Thickness = 1,
+			Transparency = 1,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		}),
 		utility.create("TextLabel", {
 			Name = "header",
 			BackgroundTransparency = 1,
@@ -11754,15 +11707,12 @@ function library.new(config)
 		ZIndex = 61,
 		Parent = panel,
 	}, {
-		utility.create(
-			"UIListLayout",
-			{
-				Name = "UIListLayout",
-				Padding = UDim.new(0, 5),
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}
-		),
+		utility.create("UIListLayout", {
+			Name = "UIListLayout",
+			Padding = UDim.new(0, 5),
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
 		utility.create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }),
 	})
 
@@ -11819,16 +11769,13 @@ function library.new(config)
 				Parent = feed,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						Transparency = animate and 1 or 0,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					Transparency = animate and 1 or 0,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 				utility.create("Frame", {
 					Name = "bar",
 					AnchorPoint = Vector2.new(0, 0.5),
@@ -12172,15 +12119,12 @@ function library.new(config)
 			Parent = shade,
 		}, {
 			utility.create("UICorner", { CornerRadius = UDim.new(0, 12) }),
-			utility.create(
-				"UIStroke",
-				{
-					Name = "UIStroke",
-					Color = Color3.fromRGB(20, 20, 20),
-					Thickness = 1,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}
-			),
+			utility.create("UIStroke", {
+				Name = "UIStroke",
+				Color = Color3.fromRGB(20, 20, 20),
+				Thickness = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}),
 			utility.create("UIShadow", {
 				Name = "UIShadow",
 				Offset = UDim2.new(0, 0, 0, 0),
@@ -12526,28 +12470,22 @@ function library.new(config)
 				Parent = card,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
-				utility.create(
-					"UIShadow",
-					{
-						Name = "UIShadow",
-						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = 0.65,
-						BlurRadius = UDim.new(0, 15),
-						Color = Color3.fromRGB(0, 0, 0),
-						ZIndex = 1,
-						Spread = UDim2.new(0, 0, 0, 0),
-						Enabled = true,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
+				utility.create("UIShadow", {
+					Name = "UIShadow",
+					Offset = UDim2.new(0, 0, 0, 0),
+					Transparency = 0.65,
+					BlurRadius = UDim.new(0, 15),
+					Color = Color3.fromRGB(0, 0, 0),
+					ZIndex = 1,
+					Spread = UDim2.new(0, 0, 0, 0),
+					Enabled = true,
+				}),
 			})
 
 			local list = utility.create("ScrollingFrame", {
@@ -12568,15 +12506,12 @@ function library.new(config)
 					"UIListLayout",
 					{ Name = "layout", SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }
 				),
-				utility.create(
-					"UIPadding",
-					{
-						PaddingTop = UDim.new(0, 1),
-						PaddingBottom = UDim.new(0, 1),
-						PaddingLeft = UDim.new(0, 1),
-						PaddingRight = UDim.new(0, 6),
-					}
-				),
+				utility.create("UIPadding", {
+					PaddingTop = UDim.new(0, 1),
+					PaddingBottom = UDim.new(0, 1),
+					PaddingLeft = UDim.new(0, 1),
+					PaddingRight = UDim.new(0, 6),
+				}),
 			})
 
 			local empty = utility.create("TextLabel", {
@@ -12609,29 +12544,23 @@ function library.new(config)
 				Parent = card,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 				utility.create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
-				utility.create(
-					"UIShadow",
-					{
-						Name = "UIShadow",
-						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = 0.65,
-						BlurRadius = UDim.new(0, 15),
-						Color = Color3.fromRGB(0, 0, 0),
-						ZIndex = 1,
-						Spread = UDim2.new(0, 0, 0, 0),
-						Enabled = true,
-					}
-				),
+				utility.create("UIShadow", {
+					Name = "UIShadow",
+					Offset = UDim2.new(0, 0, 0, 0),
+					Transparency = 0.65,
+					BlurRadius = UDim.new(0, 15),
+					Color = Color3.fromRGB(0, 0, 0),
+					ZIndex = 1,
+					Spread = UDim2.new(0, 0, 0, 0),
+					Enabled = true,
+				}),
 			})
 
 			local function makeButton(text, right, y)
@@ -12646,28 +12575,22 @@ function library.new(config)
 					Parent = card,
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = Color3.fromRGB(25, 25, 25),
-							Thickness = 1,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						}
-					),
-					utility.create(
-						"UIShadow",
-						{
-							Name = "UIShadow",
-							Offset = UDim2.new(0, 0, 0, 0),
-							Transparency = 0.65,
-							BlurRadius = UDim.new(0, 15),
-							Color = Color3.fromRGB(0, 0, 0),
-							ZIndex = 1,
-							Spread = UDim2.new(0, 0, 0, 0),
-							Enabled = true,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
+					utility.create("UIShadow", {
+						Name = "UIShadow",
+						Offset = UDim2.new(0, 0, 0, 0),
+						Transparency = 0.65,
+						BlurRadius = UDim.new(0, 15),
+						Color = Color3.fromRGB(0, 0, 0),
+						ZIndex = 1,
+						Spread = UDim2.new(0, 0, 0, 0),
+						Enabled = true,
+					}),
 					utility.create("TextLabel", {
 						Name = "label",
 						BackgroundTransparency = 1,
@@ -12682,7 +12605,7 @@ function library.new(config)
 				return button
 			end
 
-			local createButton = makeButton("create", false, firstRowY)
+			local autoLoadButton = makeButton("set autoload", false, firstRowY)
 			local deleteButton = makeButton("delete", true, firstRowY)
 			local loadButton = makeButton("load", false, secondRowY)
 			local saveButton = makeButton("save", true, secondRowY)
@@ -12755,28 +12678,22 @@ function library.new(config)
 					Parent = list,
 				}, {
 					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-					utility.create(
-						"UIStroke",
-						{
-							Name = "UIStroke",
-							Color = Color3.fromRGB(30, 30, 30),
-							Thickness = 1,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						}
-					),
-					utility.create(
-						"UIShadow",
-						{
-							Name = "UIShadow",
-							Offset = UDim2.new(0, 0, 0, 0),
-							Transparency = 0.65,
-							BlurRadius = UDim.new(0, 15),
-							Color = Color3.fromRGB(0, 0, 0),
-							ZIndex = 1,
-							Spread = UDim2.new(0, 0, 0, 0),
-							Enabled = true,
-						}
-					),
+					utility.create("UIStroke", {
+						Name = "UIStroke",
+						Color = Color3.fromRGB(30, 30, 30),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
+					utility.create("UIShadow", {
+						Name = "UIShadow",
+						Offset = UDim2.new(0, 0, 0, 0),
+						Transparency = 0.65,
+						BlurRadius = UDim.new(0, 15),
+						Color = Color3.fromRGB(0, 0, 0),
+						ZIndex = 1,
+						Spread = UDim2.new(0, 0, 0, 0),
+						Enabled = true,
+					}),
 					utility.create("Frame", {
 						Name = "bar",
 						AnchorPoint = Vector2.new(0, 0.5),
@@ -12858,6 +12775,36 @@ function library.new(config)
 				return configFolder .. "/" .. name .. ".json"
 			end
 
+			local autoloadPath = configFolder .. "/autoload.txt"
+
+			local function setAutoload(name)
+				local cleanName = sanitizeName(name)
+				if not cleanName or not isfile(getPath(cleanName)) then
+					return false
+				end
+
+				local ok = pcall(writefile, autoloadPath, cleanName)
+				return ok
+			end
+
+			local function getAutoload()
+				if not isfile(autoloadPath) then
+					return nil
+				end
+
+				local ok, name = pcall(readfile, autoloadPath)
+				if not ok or type(name) ~= "string" then
+					return nil
+				end
+
+				name = sanitizeName(name)
+				if not name or not isfile(getPath(name)) then
+					return nil
+				end
+
+				return name
+			end
+
 			local function getCurrentConfig()
 				return library:getFlags()
 			end
@@ -12916,7 +12863,7 @@ function library.new(config)
 					"./" .. targetFolder,
 					targetFolder .. "/",
 					"./" .. targetFolder .. "/",
-				}) do
+					}) do
 					local ok, files = pcall(listfiles, tryPath)
 					if ok and type(files) == "table" and next(files) ~= nil then
 						local matched = {}
@@ -13009,19 +12956,18 @@ function library.new(config)
 				end
 			end
 
-			createButton.MouseButton1Click:Connect(function()
-				local name = object:name()
-				if name == "" then
+			autoLoadButton.MouseButton1Click:Connect(function()
+				local name = object:selected()
+				if not name or name == "" then
 					return
 				end
-				if rows[name] then
-					object:select(name)
-					return
-				end
-				if saveToFile(name) then
-					object:add(name)
-					object:select(name)
-					library:notify({ title = "config", body = 'created "' .. name .. '"', type = "success" })
+
+				if setAutoload(name) then
+					library:notify({
+						title = "config",
+						body = 'set "' .. name .. '" as autoload',
+						type = "success",
+					})
 				end
 			end)
 
@@ -13196,6 +13142,13 @@ function library.new(config)
 						object:add(name)
 					end
 				end
+
+				local autoloadName = getAutoload()
+				if autoloadName then
+					task.defer(function()
+						loadFromFile(autoloadName)
+					end)
+				end
 			end)
 
 			return object
@@ -13222,15 +13175,12 @@ function library.new(config)
 				Parent = holder.frame,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = style.stroke,
-						Thickness = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = style.stroke,
+					Thickness = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 				utility.create("TextLabel", {
 					Name = "label",
 					BackgroundTransparency = 1,
@@ -13332,16 +13282,13 @@ function library.new(config)
 				Parent = backdrop,
 			}, {
 				utility.create("UICorner", { CornerRadius = UDim.new(0, 8) }),
-				utility.create(
-					"UIStroke",
-					{
-						Name = "UIStroke",
-						Color = Color3.fromRGB(25, 25, 25),
-						Thickness = 1,
-						Transparency = 1,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}
-				),
+				utility.create("UIStroke", {
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					Transparency = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 				utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 			})
 
@@ -13425,23 +13372,17 @@ function library.new(config)
 				ZIndex = 202,
 				Parent = card,
 			}, {
-				utility.create(
-					"UIPadding",
-					{
-						PaddingTop = UDim.new(0, 12),
-						PaddingBottom = UDim.new(0, 14),
-						PaddingLeft = UDim.new(0, 16),
-						PaddingRight = UDim.new(0, 16),
-					}
-				),
-				utility.create(
-					"UIListLayout",
-					{
-						Padding = UDim.new(0, 4),
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						VerticalAlignment = Enum.VerticalAlignment.Bottom,
-					}
-				),
+				utility.create("UIPadding", {
+					PaddingTop = UDim.new(0, 12),
+					PaddingBottom = UDim.new(0, 14),
+					PaddingLeft = UDim.new(0, 16),
+					PaddingRight = UDim.new(0, 16),
+				}),
+				utility.create("UIListLayout", {
+					Padding = UDim.new(0, 4),
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					VerticalAlignment = Enum.VerticalAlignment.Bottom,
+				}),
 			})
 
 			local alive = true
@@ -13612,17 +13553,11 @@ function library.new(config)
 				utility.tween(headerTitle, morph * 0.5, { TextTransparency = 1 }, ease, out)
 				utility.tween(headerVersion, morph * 0.5, { TextTransparency = 1 }, ease, out)
 				canvas.Size = window.originalSize
-				utility.tween(
-					card,
-					morph,
-					{
-						Size = window.originalSize,
-						Position = canvas.Position,
-						BackgroundColor3 = canvas.BackgroundColor3,
-					},
-					ease,
-					inOut
-				)
+				utility.tween(card, morph, {
+					Size = window.originalSize,
+					Position = canvas.Position,
+					BackgroundColor3 = canvas.BackgroundColor3,
+				}, ease, inOut)
 				utility.tween(backdrop, morph, { BackgroundTransparency = 1 }, ease, inOut)
 				utility.tween(blur, morph, { Size = 0 }, ease, inOut)
 				task.wait(morph + 0.02)
@@ -13754,16 +13689,13 @@ function library.new(config)
 			Parent = backdrop,
 		}, {
 			utility.create("UICorner", { CornerRadius = UDim.new(0, 12) }),
-			utility.create(
-				"UIStroke",
-				{
-					Name = "UIStroke",
-					Color = Color3.fromRGB(25, 25, 25),
-					Thickness = 1,
-					Transparency = 1,
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				}
-			),
+			utility.create("UIStroke", {
+				Name = "UIStroke",
+				Color = Color3.fromRGB(25, 25, 25),
+				Thickness = 1,
+				Transparency = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}),
 			utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 		})
 
