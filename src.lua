@@ -4048,9 +4048,7 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					if parentScroll then
-						parentScroll.ScrollingEnabled = false
-					end
+					
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -4062,9 +4060,7 @@ function library.new(config)
 				else
 					listFrame.ScrollingEnabled = false
 					listFrame.ScrollBarImageTransparency = 1
-					if parentScroll then
-						parentScroll.ScrollingEnabled = parentScrollEnabled
-					end
+				
 					if library.popupOwner == dropdownFrame then
 						library.popupOwner = nil
 						library.popupFrame = nil
