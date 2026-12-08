@@ -3868,7 +3868,7 @@ function library.new(config)
 						}),
 						utility.create("UIStroke", {
 							Enabled = true,
-							Color = Co	lor3.fromRGB(25, 25, 25),
+							Color = Color3.fromRGB(25, 25, 25),
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
 							LineJoinMode = Enum.LineJoinMode.Round,
 							Name = "UIStroke",
