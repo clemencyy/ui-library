@@ -16,17 +16,12 @@ local lighting = game:GetService("Lighting")
 local players = game:GetService("Players")
 local workspace = game:GetService("Workspace")
 
-
 --------------------------------------
 -- player ----------------------------
 --------------------------------------
 
 local player = players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local humanoid = character:FindFirstChildWhichIsA("Humanoid")
-
 local mouse = player:GetMouse()
-
 
 --------------------------------------
 -- library ---------------------------
@@ -34,12 +29,11 @@ local mouse = player:GetMouse()
 
 local library = {
 	version = "1.0.0",
-	connections = {
-	},
+	connections = {},
 	toggleKey = Enum.KeyCode.RightShift,
 	visible = true,
 	theme = {
-		accent = Color3.fromRGB(227, 153, 11)
+		accent = Color3.fromRGB(227, 153, 11),
 	},
 	animation = {
 		elementSlide = 70,
@@ -48,10 +42,8 @@ local library = {
 		elementFade = 0.5,
 		maxStagger = 9e9,
 	},
-
 }
 library.isDialogOpen = false
-
 
 --------------------------------------
 -- flags -----------------------------
@@ -77,7 +69,7 @@ local flagKinds = {
 local function packFlag(kind, element)
 	if kind == "range" then
 		local low, high = element:value()
-		return {low, high}
+		return { low, high }
 	elseif kind == "color" then
 		return "#" .. element:value():ToHex()
 	elseif kind == "keybind" then
@@ -123,7 +115,7 @@ function library:registerFlag(name, method, element)
 	if not kind then
 		return
 	end
-	flagInfo[name] = {kind = kind, element = element}
+	flagInfo[name] = { kind = kind, element = element }
 	library.flags[name] = element
 end
 
@@ -137,13 +129,17 @@ end
 
 function library:getFlag(name)
 	local info = flagInfo[name]
-	if not info then return nil end
+	if not info then
+		return nil
+	end
 	return packFlag(info.kind, info.element)
 end
 
 function library:setFlag(name, value, skipCallback)
 	local info = flagInfo[name]
-	if not info then return false end
+	if not info then
+		return false
+	end
 	local ok, problem = pcall(unpackFlag, info.kind, info.element, value, skipCallback)
 	return ok
 end
@@ -160,12 +156,13 @@ function library:getFlags()
 end
 
 function library:setFlags(data, skipCallback)
-	if type(data) ~= "table" then return end
+	if type(data) ~= "table" then
+		return
+	end
 	for name, value in data do
 		library:setFlag(name, value, skipCallback)
 	end
 end
-
 
 --------------------------------------
 -- utility ---------------------------
@@ -267,18 +264,30 @@ library.knob = utility.knob
 utility.grab = nil
 
 local function listenForGrabs()
-	if utility.grabMove and utility.grabMove.Connected then return end
+	if utility.grabMove and utility.grabMove.Connected then
+		return
+	end
 	utility.grabMove = userInputService.InputChanged:Connect(function(input)
 		local grab = utility.grab
-		if not grab or not grab.move then return end
-		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		if not grab or not grab.move then
+			return
+		end
+		if
+			input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			grab.move(input)
 		end
 	end)
 	utility.grabEnd = userInputService.InputEnded:Connect(function(input)
 		local grab = utility.grab
-		if not grab then return end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if not grab then
+			return
+		end
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			utility.grab = nil
 			if grab.release then
 				grab.release(input)
@@ -292,7 +301,7 @@ end
 function utility.capture(move, release)
 	listenForGrabs()
 	local previous = utility.grab
-	utility.grab = {move = move, release = release}
+	utility.grab = { move = move, release = release }
 	if previous and previous.release then
 		previous.release()
 	end
@@ -325,7 +334,11 @@ function utility.makeRoom(popup)
 	end
 	local function refresh()
 		local natural = scroll.AbsoluteCanvasSize.Y - (spacer.Visible and (spacer.Size.Y.Offset + gap()) or 0)
-		local bottom = popup.AbsolutePosition.Y + popup.AbsoluteSize.Y - scroll.AbsolutePosition.Y + scroll.CanvasPosition.Y + 12
+		local bottom = popup.AbsolutePosition.Y
+			+ popup.AbsoluteSize.Y
+			- scroll.AbsolutePosition.Y
+			+ scroll.CanvasPosition.Y
+			+ 12
 		local need = math.max(0, math.ceil(bottom - natural - gap()))
 		spacer.Size = UDim2.new(1, 0, 0, need)
 		spacer.Visible = need > 0
@@ -338,7 +351,11 @@ function utility.makeRoom(popup)
 	task.defer(refresh)
 	return function()
 		sizeConn:Disconnect()
-		local shrink = tweenService:Create(spacer, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = UDim2.new(1, 0, 0, 0)})
+		local shrink = tweenService:Create(
+			spacer,
+			TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+			{ Size = UDim2.new(1, 0, 0, 0) }
+		)
 		shrink.Completed:Connect(function(state)
 			if state == Enum.PlaybackState.Completed then
 				spacer.Visible = false
@@ -366,9 +383,17 @@ end
 function utility.sizeBox(box, minWidth)
 	local function fit()
 		task.defer(function()
-			if not box.Parent then return end
+			if not box.Parent then
+				return
+			end
 			local width = math.max(minWidth or 28, box.TextBounds.X + 16)
-			utility.tween(box, 0.3, {Size = UDim2.fromOffset(width, box.Size.Y.Offset)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+			utility.tween(
+				box,
+				0.3,
+				{ Size = UDim2.fromOffset(width, box.Size.Y.Offset) },
+				Enum.EasingStyle.Quart,
+				Enum.EasingDirection.Out
+			)
 		end)
 	end
 	box:GetPropertyChangedSignal("Text"):Connect(fit)
@@ -392,12 +417,20 @@ function utility.editBox(props)
 		ZIndex = 12,
 		Parent = props.Parent,
 	}, {
-		utility.create("UICorner", {CornerRadius = UDim.new(0, 4)}),
-		utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-		utility.create("UIPadding", {PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6)}),
+		utility.create("UICorner", { CornerRadius = UDim.new(0, 4) }),
+		utility.create(
+			"UIStroke",
+			{
+				Name = "UIStroke",
+				Color = Color3.fromRGB(25, 25, 25),
+				Thickness = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}
+		),
+		utility.create("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
 		utility.create("UIShadow", {
 			Offset = UDim2.new(0, 0, 0, 0),
-			Transparency = .5,
+			Transparency = 0.5,
 			Name = "UIShadow",
 			BlurRadius = UDim.new(0, 15),
 			Color = Color3.fromRGB(0, 0, 0),
@@ -410,7 +443,7 @@ function utility.editBox(props)
 	return box
 end
 
-local labelRest = setmetatable({}, {__mode = "k"})
+local labelRest = setmetatable({}, { __mode = "k" })
 
 function utility.dismissEdit(holder, label)
 	local quart, out = Enum.EasingStyle.Quart, Enum.EasingDirection.Out
@@ -419,16 +452,16 @@ function utility.dismissEdit(holder, label)
 	for _, part in parts do
 		if part:IsA("TextBox") then
 			part.TextEditable = false
-			utility.tween(part, 0.25, {TextTransparency = 1, BackgroundTransparency = 1}, quart, out)
+			utility.tween(part, 0.25, { TextTransparency = 1, BackgroundTransparency = 1 }, quart, out)
 		elseif part:IsA("TextLabel") then
-			utility.tween(part, 0.25, {TextTransparency = 1}, quart, out)
+			utility.tween(part, 0.25, { TextTransparency = 1 }, quart, out)
 		elseif part:IsA("UIStroke") or part:IsA("UIShadow") then
 			pcall(function()
-				utility.tween(part, 0.25, {Transparency = 1}, quart, out)
+				utility.tween(part, 0.25, { Transparency = 1 }, quart, out)
 			end)
 		end
 	end
-	utility.tween(holder, 0.3, {Position = holder.Position - UDim2.fromOffset(0, 5)}, quart, out)
+	utility.tween(holder, 0.3, { Position = holder.Position - UDim2.fromOffset(0, 5) }, quart, out)
 	task.delay(0.3, function()
 		holder:Destroy()
 	end)
@@ -438,109 +471,11 @@ function utility.dismissEdit(holder, label)
 	label.TextTransparency = 1
 	label.Position = rest + UDim2.fromOffset(0, 5)
 	label.Visible = true
-	utility.tween(label, 0.4, {TextTransparency = 0, Position = rest}, quart, out)
-end
-
-function utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
-	local overlay = utility.dropdownOverlay
-	if not overlay or not overlay.Parent then return end
-
-	local originalName = optionsFrame.Name
-	local originalAnchor = optionsFrame.AnchorPoint
-	local originalPosition = optionsFrame.Position
-	local originalSize = optionsFrame.Size
-	local originalZIndex = optionsFrame.ZIndex
-	local originalVisible = optionsFrame.Visible
-
-	local placeholder = utility.create("Frame", {
-		Name = "optionsAnchor",
-		AnchorPoint = originalAnchor,
-		Position = originalPosition,
-		Size = originalSize,
-		BackgroundTransparency = 1,
-		Visible = false,
-		Active = false,
-		ZIndex = 1,
-		Parent = dropdownFrame,
-	}, {
-		utility.create("Frame", {Name = "chevron", BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 1)}),
-	})
-
-	local syncConnection
-	local inOverlay = false
-	local function sync()
-		if not inOverlay or not optionsFrame.Parent or not placeholder.Parent then return end
-		local position = placeholder.AbsolutePosition - overlay.AbsolutePosition
-		local size = placeholder.AbsoluteSize
-		local viewport = overlay.AbsoluteSize
-		local width = math.clamp(size.X, 1, math.max(1, viewport.X - 8))
-		local x = math.clamp(position.X, 4, math.max(4, viewport.X - width - 4))
-		local y = position.Y
-		local animatedHeight = optionsFrame.Size.Y.Offset
-		local availableHeight = math.max(0, viewport.Y - y - 4)
-		local height = math.min(animatedHeight, availableHeight)
-		optionsFrame.Position = UDim2.fromOffset(x, y)
-		optionsFrame.Size = UDim2.fromOffset(width, height)
-		local listFrame = optionsFrame:FindFirstChild("list")
-		if listFrame and optionsFrame:GetAttribute("expanded") then
-			local listHeight = math.max(0, height - listFrame.Position.Y.Offset - 5)
-			listFrame.Size = UDim2.new(1, -10, 0, listHeight)
-		end
-	end
-
-	local function startSync()
-		if inOverlay then return end
-		inOverlay = true
-		optionsFrame.Visible = false
-		optionsFrame.Name = "optionsPopup"
-		optionsFrame.AnchorPoint = Vector2.zero
-		optionsFrame.Parent = overlay
-		optionsFrame.ZIndex = originalZIndex + 1000
-		for _, descendant in optionsFrame:GetDescendants() do
-			if descendant:IsA("GuiObject") then
-				descendant.ZIndex += 1000
-			end
-		end
-		runService.RenderStepped:Wait()
-		if not inOverlay or not optionsFrame.Parent then return end
-		sync()
-		optionsFrame.Visible = originalVisible
-		syncConnection = runService.RenderStepped:Connect(sync)
-	end
-
-	local function stopSync()
-		if not inOverlay then return end
-		if syncConnection then
-			syncConnection:Disconnect()
-			syncConnection = nil
-		end
-		inOverlay = false
-		for _, descendant in optionsFrame:GetDescendants() do
-			if descendant:IsA("GuiObject") then
-				descendant.ZIndex -= 1000
-			end
-		end
-		optionsFrame.ZIndex = originalZIndex
-		optionsFrame.Name = originalName
-		optionsFrame.AnchorPoint = originalAnchor
-		optionsFrame.Position = placeholder.Position
-		optionsFrame.Size = placeholder.Size
-		optionsFrame.Visible = originalVisible
-		optionsFrame.Parent = dropdownFrame
-	end
-
-	dropdownFrame.Destroying:Connect(function()
-		if syncConnection then
-			syncConnection:Disconnect()
-			syncConnection = nil
-		end
-	end)
-
-	return startSync, stopSync
+	utility.tween(label, 0.4, { TextTransparency = 0, Position = rest }, quart, out)
 end
 
 function utility.stackDropdown(element)
-	local options = element:FindFirstChild("optionsAnchor") or element:FindFirstChild("options")
+	local options = element:FindFirstChild("options")
 	if not options or not options:FindFirstChild("chevron") or element:GetAttribute("stacked") then
 		return
 	end
@@ -549,7 +484,7 @@ function utility.stackDropdown(element)
 	element.Size = UDim2.new(1, 0, 0, base * 2 - 13)
 	options.Position = UDim2.new(0, 8, 0, base - 6)
 	options.Size = UDim2.new(1, -16, 0, base - 15)
-	tweenService:Create(options, TweenInfo.new(0), {Size = UDim2.new(1, -16, 0, base - 15)}):Play()
+	tweenService:Create(options, TweenInfo.new(0), { Size = UDim2.new(1, -16, 0, base - 15) }):Play()
 	local title = element:FindFirstChild("title")
 	if title then
 		title.Size = UDim2.new(1, -30, 0, title.Size.Y.Offset)
@@ -591,12 +526,8 @@ function utility.setupDrag(frame, handle, registry)
 	end
 
 	handle = handle or frame
-	if handle:IsA("GuiObject") then
-		handle.Active = true
-	end
 
 	local dragging = false
-	local dragInput
 	local dragStart
 	local startPos
 	local targetPos = frame.Position
@@ -644,7 +575,10 @@ function utility.setupDrag(frame, handle, registry)
 	end
 
 	connections[#connections + 1] = handle.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+		if
+			input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch
+		then
 			return
 		end
 
@@ -653,16 +587,13 @@ function utility.setupDrag(frame, handle, registry)
 		end
 
 		dragging = true
-		dragInput = input
 		utility.active = frame
 		dragStart = input.Position
 		startPos = frame.Position
 		targetPos = frame.Position
 
 		input.Changed:Connect(function()
-			if input == dragInput and input.UserInputState == Enum.UserInputState.Change then
-				updateTarget(input)
-			elseif input == dragInput and input.UserInputState == Enum.UserInputState.End then
+			if input.UserInputState == Enum.UserInputState.End then
 				dragging = false
 				if utility.active == frame then
 					utility.active = nil
@@ -672,15 +603,20 @@ function utility.setupDrag(frame, handle, registry)
 	end)
 
 	connections[#connections + 1] = userInputService.InputChanged:Connect(function(input)
-		if input == dragInput and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		if
+			input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			updateTarget(input)
 		end
 	end)
 
 	connections[#connections + 1] = userInputService.InputEnded:Connect(function(input)
-		if input == dragInput and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			dragging = false
-			dragInput = nil
 
 			if utility.active == frame then
 				utility.active = nil
@@ -690,10 +626,15 @@ function utility.setupDrag(frame, handle, registry)
 
 	local follow
 	local function arrived(a, b)
-		return a.X.Scale == b.X.Scale and a.Y.Scale == b.Y.Scale and math.abs(a.X.Offset - b.X.Offset) < 0.5 and math.abs(a.Y.Offset - b.Y.Offset) < 0.5
+		return a.X.Scale == b.X.Scale
+			and a.Y.Scale == b.Y.Scale
+			and math.abs(a.X.Offset - b.X.Offset) < 0.5
+			and math.abs(a.Y.Offset - b.Y.Offset) < 0.5
 	end
 	startFollow = function()
-		if follow then return end
+		if follow then
+			return
+		end
 		follow = runService.RenderStepped:Connect(function()
 			if frame:GetAttribute("resizing") then
 				targetPos = frame.Position
@@ -720,13 +661,11 @@ function utility.setupDrag(frame, handle, registry)
 	return connections
 end
 
-
 --------------------------------------
 -- builder ---------------------------
 --------------------------------------
 
 local builder = {}
-
 
 --------------------------------------
 -- canvas ----------------------------
@@ -735,17 +674,17 @@ local builder = {}
 function builder.canvas(screen, size)
 	local canvas: Frame = utility.create("Frame", {
 		Name = "canvas",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
 		Size = size,
-		Position = UDim2.fromScale(0.5, 0.5),
-		AnchorPoint = Vector2.new(0.5,0.5),
+		Position = UDim2.fromOffset(600, 300),
+		AnchorPoint = Vector2.new(0.5, 0.5),
 		ClipsDescendants = true,
 		Parent = screen,
 		ZIndex = 1,
 	}, {
 		utility.create("UICorner", {
 			Name = "UICorner",
-			CornerRadius = UDim.new(0, 12)
+			CornerRadius = UDim.new(0, 12),
 		}),
 		utility.create("UIShadow", {
 			Name = "UIShadow",
@@ -762,7 +701,6 @@ function builder.canvas(screen, size)
 	return canvas :: Frame
 end
 
-
 --------------------------------------
 -- topbar ----------------------------
 --------------------------------------
@@ -770,13 +708,13 @@ end
 function builder.topbar(canvas, title, subtitle, icon, display)
 	local topbar = utility.create("Frame", {
 		Name = "topbar",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
-		Size = UDim2.new(1,0,0,48),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Size = UDim2.new(1, 0, 0, 48),
 		Parent = canvas,
-		ZIndex = 15
+		ZIndex = 15,
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0, 12)
+			CornerRadius = UDim.new(0, 12),
 		}),
 		utility.create("UIPadding", {
 			PaddingLeft = UDim.new(0, 15),
@@ -786,24 +724,23 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 
 	utility.create("Frame", {
 		Name = "block",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
-		Size = UDim2.new(2,0,0.177,1),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Size = UDim2.new(2, 0, 0.177, 1),
 		Position = UDim2.new(-0.5, 0, 0.8, 0),
 		Parent = topbar,
 		ZIndex = 15,
-		Visible = false
+		Visible = false,
 	})
 
 	utility.create("Frame", {
 		Name = "divider",
-		BackgroundColor3 = Color3.fromRGB(25,25,25),
-		Size = UDim2.new(2,0,0,1),
-		Position = UDim2.new(1.5,0,1,0),
+		BackgroundColor3 = Color3.fromRGB(25, 25, 25),
+		Size = UDim2.new(2, 0, 0, 1),
+		Position = UDim2.new(1.5, 0, 1, 0),
 		Parent = topbar,
 		ZIndex = 15,
-		AnchorPoint = Vector2.new(1,1)
+		AnchorPoint = Vector2.new(1, 1),
 	})
-
 
 	--------------------------------------
 	-- title -----------------------------
@@ -812,11 +749,11 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	local title = utility.create("TextLabel", {
 		Name = "title",
 		BackgroundTransparency = 1,
-		TextColor3 = Color3.fromRGB(255,255,255),
+		TextColor3 = Color3.fromRGB(255, 255, 255),
 		Text = title,
 		ZIndex = 15,
-		Size = UDim2.new(0,164,0,12),
-		Position = UDim2.new(0,0,0,10),
+		Size = UDim2.new(0, 164, 0, 12),
+		Position = UDim2.new(0, 0, 0, 10),
 		FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
 		Parent = topbar,
 		TextScaled = true,
@@ -826,11 +763,11 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	local subtitle = utility.create("TextLabel", {
 		Name = "subtitle",
 		BackgroundTransparency = 1,
-		TextColor3 = Color3.fromRGB(139,139,139),
+		TextColor3 = Color3.fromRGB(139, 139, 139),
 		Text = subtitle,
 		ZIndex = 15,
-		Size = UDim2.new(0,169,0,11),
-		Position = UDim2.new(0,0,0,25),
+		Size = UDim2.new(0, 169, 0, 11),
+		Position = UDim2.new(0, 0, 0, 25),
 		FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
 		Parent = topbar,
 		TextScaled = true,
@@ -851,7 +788,6 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 		Parent = topbar,
 	})
 
-
 	--------------------------------------
 	-- nav buttons -----------------------
 	--------------------------------------
@@ -859,46 +795,44 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	local nav = utility.create("Frame", {
 		Name = "nav",
 		BackgroundTransparency = 1,
-		Size = UDim2.new(0,-58,0,46),
+		Size = UDim2.new(0, -58, 0, 46),
 		ZIndex = 15,
-		Position = UDim2.new(0.995,0,0,0),
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
+		Position = UDim2.new(0.995, 0, 0, 0),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
 		Parent = topbar,
 	})
 
-	local close = utility.create("TextButton", {
+	local close = utility.create("TextLabel", {
 		Name = "close",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
-		Size = UDim2.new(0,33,0,33),
-		Position = UDim2.new(1,0,0.5,0),
-		Text = "",
-		AutoButtonColor = false,
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Size = UDim2.new(0, 33, 0, 33),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		TextTransparency = 1,
 		Parent = nav,
-		AnchorPoint = Vector2.new(1,0.5),
+		AnchorPoint = Vector2.new(1, 0.5),
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0,6),
+			CornerRadius = UDim.new(0, 6),
 		}),
 
 		utility.create("ImageLabel", {
 			Name = "icon",
 			BackgroundTransparency = 1,
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Size = UDim2.fromOffset(15,15),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(15, 15),
 			ZIndex = 15,
 			Image = "rbxassetid://10747384394",
-			ImageColor3 = Color3.fromRGB(100,100,100),
+			ImageColor3 = Color3.fromRGB(100, 100, 100),
 			ScaleType = Enum.ScaleType.Fit,
-
-		})
+		}),
 	})
 
 	close.MouseEnter:Connect(function()
 		local icon = close:FindFirstChild("icon")
 		if icon then
-			utility.tween(icon, .5, {
-				ImageColor3 = Color3.fromRGB(255,255,255)
+			utility.tween(icon, 0.5, {
+				ImageColor3 = Color3.fromRGB(255, 255, 255),
 			})
 		end
 	end)
@@ -906,46 +840,45 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	close.MouseLeave:Connect(function()
 		local icon = close:FindFirstChild("icon")
 		if icon then
-			utility.tween(icon, .5, {
-				ImageColor3 = Color3.fromRGB(100,100,100)
+			utility.tween(icon, 0.5, {
+				ImageColor3 = Color3.fromRGB(100, 100, 100),
 			})
 		end
 	end)
 
 	local hide = utility.create("TextButton", {
 		Name = "hide",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
-		Size = UDim2.new(0,33,0,33),
-		Position = UDim2.new(.4,0,0.5,0),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Size = UDim2.new(0, 33, 0, 33),
+		Position = UDim2.new(0.4, 0, 0.5, 0),
 		AutoButtonColor = false,
 		TextTransparency = 1,
 		Parent = nav,
 		Visible = true,
-		AnchorPoint = Vector2.new(1,0.5),
+		AnchorPoint = Vector2.new(1, 0.5),
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0,6),
+			CornerRadius = UDim.new(0, 6),
 		}),
 
 		utility.create("ImageLabel", {
 			Name = "icon",
 			BackgroundTransparency = 1,
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Size = UDim2.fromOffset(15,15),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(15, 15),
 			ZIndex = 15,
 			Image = "rbxassetid://10734896206",
-			ImageColor3 = Color3.fromRGB(100,100,100),
+			ImageColor3 = Color3.fromRGB(100, 100, 100),
 			ScaleType = Enum.ScaleType.Fit,
-
-		})
+		}),
 	})
 
 	hide.MouseEnter:Connect(function()
 		local icon = hide:FindFirstChild("icon")
 		if icon then
-			utility.tween(icon, .5, {
-				ImageColor3 = Color3.fromRGB(255,255,255)
+			utility.tween(icon, 0.5, {
+				ImageColor3 = Color3.fromRGB(255, 255, 255),
 			})
 		end
 	end)
@@ -953,12 +886,11 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	hide.MouseLeave:Connect(function()
 		local icon = hide:FindFirstChild("icon")
 		if icon then
-			utility.tween(icon, .5, {
-				ImageColor3 = Color3.fromRGB(100,100,100)
+			utility.tween(icon, 0.5, {
+				ImageColor3 = Color3.fromRGB(100, 100, 100),
 			})
 		end
 	end)
-
 
 	--------------------------------------
 	-- search bar ------------------------
@@ -966,61 +898,63 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 
 	local search = utility.create("TextButton", {
 		Name = "search",
-		BackgroundColor3 = Color3.fromRGB(10,10,10),
-		Size = UDim2.new(0,33,0,33),
-		Position = UDim2.new(-.2,0,0.5,0),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Size = UDim2.new(0, 33, 0, 33),
+		Position = UDim2.new(-0.2, 0, 0.5, 0),
 		AutoButtonColor = false,
 		TextTransparency = 1,
 		Parent = nav,
 		Visible = true,
-		AnchorPoint = Vector2.new(1,0.5),
+		AnchorPoint = Vector2.new(1, 0.5),
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0,6),
+			CornerRadius = UDim.new(0, 6),
 		}),
 
 		utility.create("ImageLabel", {
 			Name = "icon",
 			BackgroundTransparency = 1,
-			Position = UDim2.fromScale(.5, .5),
-			AnchorPoint = Vector2.new(.5, .5),
-			Size = UDim2.fromOffset(15,15),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(15, 15),
 			ZIndex = 15,
 			Image = "rbxassetid://10734943674",
-			ImageColor3 = Color3.fromRGB(100,100,100),
+			ImageColor3 = Color3.fromRGB(100, 100, 100),
 			ScaleType = Enum.ScaleType.Fit,
-		})
+		}),
 	})
 
 	search.MouseEnter:Connect(function()
-		utility.tween(search.icon, .5, {
-			ImageColor3 = Color3.fromRGB(255,255,255)
+		utility.tween(search.icon, 0.5, {
+			ImageColor3 = Color3.fromRGB(255, 255, 255),
 		})
 	end)
 
 	search.MouseLeave:Connect(function()
-		if search:GetAttribute("open") then return end
-		utility.tween(search.icon, .5, {
-			ImageColor3 = Color3.fromRGB(100,100,100)
+		if search:GetAttribute("open") then
+			return
+		end
+		utility.tween(search.icon, 0.5, {
+			ImageColor3 = Color3.fromRGB(100, 100, 100),
 		})
 	end)
 
 	local searchBar = utility.create("Frame", {
 		Name = "searchBar",
-		BackgroundColor3 = Color3.fromRGB(15,15,15),
-		Size = UDim2.new(0,0,0,30),
-		Position = UDim2.new(-.2,-38,0.5,0),
-		AnchorPoint = Vector2.new(1,0.5),
+		BackgroundColor3 = Color3.fromRGB(15, 15, 15),
+		Size = UDim2.new(0, 0, 0, 30),
+		Position = UDim2.new(-0.2, -38, 0.5, 0),
+		AnchorPoint = Vector2.new(1, 0.5),
 		ClipsDescendants = true,
 		Visible = false,
 		ZIndex = 15,
 		Parent = nav,
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0,6),
+			CornerRadius = UDim.new(0, 6),
 		}),
 		utility.create("UIStroke", {
-			Color = Color3.fromRGB(25,25,25),
+			Color = Color3.fromRGB(25, 25, 25),
 			Thickness = 1,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		}),
@@ -1029,12 +963,12 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	local searchBox = utility.create("TextBox", {
 		Name = "box",
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1,-20,1,0),
-		Position = UDim2.fromOffset(10,0),
+		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.fromOffset(10, 0),
 		Text = "",
 		PlaceholderText = "search features...",
-		PlaceholderColor3 = Color3.fromRGB(100,100,100),
-		TextColor3 = Color3.fromRGB(255,255,255),
+		PlaceholderColor3 = Color3.fromRGB(100, 100, 100),
+		TextColor3 = Color3.fromRGB(255, 255, 255),
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ClearTextOnFocus = false,
@@ -1047,7 +981,7 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	local title = topbar.title
 	local params = Instance.new("GetTextBoundsParams")
 	params.Text = title.Text
-	params.Font = title.FontFace         
+	params.Font = title.FontFace
 	params.Size = title.TextSize
 	params.Width = math.huge
 
@@ -1072,7 +1006,7 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 			VerticalAlignment = Enum.VerticalAlignment.Center,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 10),
-		})
+		}),
 	})
 
 	local mode = "title"
@@ -1137,7 +1071,6 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 	}
 end
 
-
 --------------------------------------
 -- sidebar ---------------------------
 --------------------------------------
@@ -1158,7 +1091,7 @@ function builder.sidebar(canvas)
 	}, {
 		utility.create("UICorner", {
 			CornerRadius = UDim.new(0, 12),
-		})
+		}),
 	})
 
 	utility.create("Frame", {
@@ -1196,17 +1129,15 @@ function builder.sidebar(canvas)
 		utility.create("UIPadding", {
 			Name = "UIPadding",
 			PaddingLeft = UDim.new(0, 6),
-			PaddingRight = UDim.new(0, 6)
-
-		})
+			PaddingRight = UDim.new(0, 6),
+		}),
 	})
 
 	return {
 		frame = sidebar,
-		list = list
+		list = list,
 	}
 end
-
 
 --------------------------------------
 -- dialog ----------------------------
@@ -1260,13 +1191,13 @@ function builder.dialog(container)
 						kind = "default"
 					end
 				end
-				table.insert(entries, {text = tostring(text), kind = kind})
+				table.insert(entries, { text = tostring(text), kind = kind })
 			end
 		end
 		local inputConfig = config.input
 		if inputConfig and not hasButtons then
 			hasButtons = true
-			entries = {{text = "cancel", kind = "ghost"}, {text = "confirm", kind = "accent"}}
+			entries = { { text = "cancel", kind = "ghost" }, { text = "confirm", kind = "accent" } }
 		end
 		if inputConfig == true then
 			inputConfig = {}
@@ -1297,8 +1228,8 @@ function builder.dialog(container)
 			ZIndex = 901,
 			Parent = overlay,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 8)}),
-			utility.create("UIScale", {Name = "scale", Scale = 0.95}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			utility.create("UIScale", { Name = "scale", Scale = 0.95 }),
 			utility.create("UIShadow", {
 				Name = "UIShadow",
 				Offset = UDim2.new(0, 0, 0, 0),
@@ -1321,8 +1252,8 @@ function builder.dialog(container)
 			ZIndex = 902,
 			Parent = overlay,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 8)}),
-			utility.create("UIScale", {Name = "scale", Scale = 0.95}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			utility.create("UIScale", { Name = "scale", Scale = 0.95 }),
 			utility.create("UIStroke", {
 				Name = "UIStroke",
 				Color = Color3.fromRGB(25, 25, 25),
@@ -1345,8 +1276,8 @@ function builder.dialog(container)
 				ZIndex = 903,
 				Parent = card,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-				utility.create("UIScale", {Name = "scale", Scale = 0.8}),
+				utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+				utility.create("UIScale", { Name = "scale", Scale = 0.8 }),
 				utility.create("TextLabel", {
 					Name = "glyph",
 					BackgroundTransparency = 1,
@@ -1407,8 +1338,17 @@ function builder.dialog(container)
 				ZIndex = 903,
 				Parent = card,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						Transparency = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
 			})
 			fieldBox = utility.create("TextBox", {
 				Name = "box",
@@ -1451,7 +1391,7 @@ function builder.dialog(container)
 
 		local timer = utility.create("Frame", {
 			Name = "timer",
-			BackgroundColor3 = style and style.color or accent,
+			BackgroundColor3 = style and style.color or library.theme.accent,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
@@ -1475,7 +1415,9 @@ function builder.dialog(container)
 		end)
 
 		local function choose(choice)
-			if closed then return end
+			if closed then
+				return
+			end
 			closed = true
 			for _, connection in connections do
 				connection:Disconnect()
@@ -1507,8 +1449,8 @@ function builder.dialog(container)
 				ZIndex = 904,
 				Parent = row,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-				utility.create("UIScale", {Name = "scale", Scale = 1}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				utility.create("UIScale", { Name = "scale", Scale = 1 }),
 				utility.create("UIStroke", {
 					Name = "UIStroke",
 					Color = style.stroke or style.fill,
@@ -1532,27 +1474,33 @@ function builder.dialog(container)
 			button:SetAttribute("restingTransparency", style.transparent and 1 or 0)
 			table.insert(buttonFrames, button)
 			button.MouseEnter:Connect(function()
-				utility.tween(button, 0.25, {BackgroundColor3 = style.hoverFill or style.fill}, ease, out)
-				utility.tween(button.UIStroke, 0.25, {Color = style.hoverStroke or style.stroke or style.fill}, ease, out)
-				utility.tween(button.label, 0.25, {TextColor3 = style.hoverLabel or style.label}, ease, out)
+				utility.tween(button, 0.25, { BackgroundColor3 = style.hoverFill or style.fill }, ease, out)
+				utility.tween(
+					button.UIStroke,
+					0.25,
+					{ Color = style.hoverStroke or style.stroke or style.fill },
+					ease,
+					out
+				)
+				utility.tween(button.label, 0.25, { TextColor3 = style.hoverLabel or style.label }, ease, out)
 				if style.transparent then
-					utility.tween(button, 0.25, {BackgroundTransparency = style.hoverTransparency or 1}, ease, out)
+					utility.tween(button, 0.25, { BackgroundTransparency = style.hoverTransparency or 1 }, ease, out)
 				end
 			end)
 			button.MouseLeave:Connect(function()
-				utility.tween(button, 0.3, {BackgroundColor3 = style.fill}, ease, out)
-				utility.tween(button.UIStroke, 0.3, {Color = style.stroke or style.fill}, ease, out)
-				utility.tween(button.label, 0.3, {TextColor3 = style.label}, ease, out)
-				utility.tween(button.scale, 0.3, {Scale = 1}, ease, out)
+				utility.tween(button, 0.3, { BackgroundColor3 = style.fill }, ease, out)
+				utility.tween(button.UIStroke, 0.3, { Color = style.stroke or style.fill }, ease, out)
+				utility.tween(button.label, 0.3, { TextColor3 = style.label }, ease, out)
+				utility.tween(button.scale, 0.3, { Scale = 1 }, ease, out)
 				if style.transparent then
-					utility.tween(button, 0.3, {BackgroundTransparency = 1}, ease, out)
+					utility.tween(button, 0.3, { BackgroundTransparency = 1 }, ease, out)
 				end
 			end)
 			button.MouseButton1Down:Connect(function()
-				utility.tween(button.scale, 0.12, {Scale = 0.97}, ease, out)
+				utility.tween(button.scale, 0.12, { Scale = 0.97 }, ease, out)
 			end)
 			button.MouseButton1Up:Connect(function()
-				utility.tween(button.scale, 0.25, {Scale = 1}, ease, out)
+				utility.tween(button.scale, 0.25, { Scale = 1 }, ease, out)
 			end)
 			button.Activated:Connect(function()
 				choose(entry.text)
@@ -1561,49 +1509,72 @@ function builder.dialog(container)
 
 		if fieldBox then
 			fieldBox.Focused:Connect(function()
-				utility.tween(field.UIStroke, 0.3, {Color = Color3.fromRGB(30, 30, 30)}, ease, out)
+				utility.tween(field.UIStroke, 0.3, { Color = Color3.fromRGB(30, 30, 30) }, ease, out)
 			end)
 			fieldBox.FocusLost:Connect(function(enterPressed)
-				utility.tween(field.UIStroke, 0.3, {Color = Color3.fromRGB(25, 25, 25)}, ease, out)
+				utility.tween(field.UIStroke, 0.3, { Color = Color3.fromRGB(25, 25, 25) }, ease, out)
 				if enterPressed then
 					choose(entries[#entries].text)
 				end
 			end)
 		end
 
-		table.insert(connections, userInputService.InputBegan:Connect(function(input)
-			if closed then return end
-			if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter then
-				if hasButtons then
-					choose(entries[#entries].text)
+		table.insert(
+			connections,
+			userInputService.InputBegan:Connect(function(input)
+				if closed then
+					return
 				end
-			elseif input.KeyCode == Enum.KeyCode.Escape then
-				choose(hasButtons and entries[1].text or nil)
-			end
-		end))
+				if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter then
+					if hasButtons then
+						choose(entries[#entries].text)
+					end
+				elseif input.KeyCode == Enum.KeyCode.Escape then
+					choose(hasButtons and entries[1].text or nil)
+				end
+			end)
+		)
 
-		table.insert(connections, overlay.InputBegan:Connect(function(input)
-			if closed or config.dismissable == false then return end
-			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-			local point = Vector2.new(input.Position.X, input.Position.Y)
-			local topLeft, size = card.AbsolutePosition, card.AbsoluteSize
-			local within = point.X >= topLeft.X and point.X <= topLeft.X + size.X and point.Y >= topLeft.Y and point.Y <= topLeft.Y + size.Y
-			if not within then
-				choose(hasButtons and entries[1].text or nil)
-			end
-		end))
+		table.insert(
+			connections,
+			overlay.InputBegan:Connect(function(input)
+				if closed or config.dismissable == false then
+					return
+				end
+				if
+					input.UserInputType ~= Enum.UserInputType.MouseButton1
+					and input.UserInputType ~= Enum.UserInputType.Touch
+				then
+					return
+				end
+				local point = Vector2.new(input.Position.X, input.Position.Y)
+				local topLeft, size = card.AbsolutePosition, card.AbsoluteSize
+				local within = point.X >= topLeft.X
+					and point.X <= topLeft.X + size.X
+					and point.Y >= topLeft.Y
+					and point.Y <= topLeft.Y + size.Y
+				if not within then
+					choose(hasButtons and entries[1].text or nil)
+				end
+			end)
+		)
 
 		local duration = config.duration or 3
 		local remaining = duration
 		if not hasButtons then
-			table.insert(connections, runService.RenderStepped:Connect(function(dt)
-				if card.GroupTransparency > 0.5 then return end
-				remaining -= dt
-				timer.Size = UDim2.new(math.clamp(remaining / duration, 0, 1), 0, 0, 2)
-				if remaining <= 0 then
-					choose(nil)
-				end
-			end))
+			table.insert(
+				connections,
+				runService.RenderStepped:Connect(function(dt)
+					if card.GroupTransparency > 0.5 then
+						return
+					end
+					remaining -= dt
+					timer.Size = UDim2.new(math.clamp(remaining / duration, 0, 1), 0, 0, 2)
+					if remaining <= 0 then
+						choose(nil)
+					end
+				end)
+			)
 		end
 
 		task.defer(function()
@@ -1612,30 +1583,55 @@ function builder.dialog(container)
 			if field then
 				field.Position = UDim2.new(0.5, 0, 0, fieldTop + 6)
 			end
-			local height = top + 32 + bodyHeight + (bodyHeight > 0 and 20 or 0) + (field and 44 or 0) + (hasButtons and (35 + 12) or 10)
+			local height = top
+				+ 32
+				+ bodyHeight
+				+ (bodyHeight > 0 and 20 or 0)
+				+ (field and 44 or 0)
+				+ (hasButtons and (35 + 12) or 10)
 			card.Size = UDim2.fromOffset(cardWidth, height)
 
-			utility.tween(overlay, 0.45, {BackgroundTransparency = 0.15}, ease, out)
-			utility.tween(card, 0.6, {GroupTransparency = 0, Position = UDim2.fromScale(0.5, 0.5)}, ease, out)
-			utility.tween(card.scale, 0.6, {Scale = 1}, ease, out)
-			utility.tween(card.UIStroke, 0.6, {Transparency = 0}, ease, out)
+			utility.tween(overlay, 0.45, { BackgroundTransparency = 0.15 }, ease, out)
+			utility.tween(card, 0.6, { GroupTransparency = 0, Position = UDim2.fromScale(0.5, 0.5) }, ease, out)
+			utility.tween(card.scale, 0.6, { Scale = 1 }, ease, out)
+			utility.tween(card.UIStroke, 0.6, { Transparency = 0 }, ease, out)
 			if badge then
 				task.delay(0.1, function()
-					utility.tween(badge.scale, 0.55, {Scale = 1}, ease, out)
+					utility.tween(badge.scale, 0.55, { Scale = 1 }, ease, out)
 				end)
 			end
 			task.delay(0.12, function()
-				utility.tween(titleLabel, 0.5, {TextTransparency = 0, Position = UDim2.new(0.5, 0, 0, top)}, ease, out)
+				utility.tween(
+					titleLabel,
+					0.5,
+					{ TextTransparency = 0, Position = UDim2.new(0.5, 0, 0, top) },
+					ease,
+					out
+				)
 			end)
 			task.delay(0.2, function()
-				utility.tween(bodyLabel, 0.5, {TextTransparency = 0, Position = UDim2.new(0.5, 0, 0, top + 26)}, ease, out)
+				utility.tween(
+					bodyLabel,
+					0.5,
+					{ TextTransparency = 0, Position = UDim2.new(0.5, 0, 0, top + 26) },
+					ease,
+					out
+				)
 			end)
 			if field then
 				task.delay(0.24, function()
-					if closed then return end
-					utility.tween(field, 0.5, {BackgroundTransparency = 0, Position = UDim2.new(0.5, 0, 0, fieldTop)}, ease, out)
-					utility.tween(field.UIStroke, 0.5, {Transparency = 0}, ease, out)
-					utility.tween(fieldBox, 0.5, {TextTransparency = 0}, ease, out)
+					if closed then
+						return
+					end
+					utility.tween(
+						field,
+						0.5,
+						{ BackgroundTransparency = 0, Position = UDim2.new(0.5, 0, 0, fieldTop) },
+						ease,
+						out
+					)
+					utility.tween(field.UIStroke, 0.5, { Transparency = 0 }, ease, out)
+					utility.tween(fieldBox, 0.5, { TextTransparency = 0 }, ease, out)
 				end)
 				task.delay(0.45, function()
 					if not closed then
@@ -1645,10 +1641,18 @@ function builder.dialog(container)
 			end
 			for index, button in buttonFrames do
 				task.delay(0.28 + (index - 1) * 0.06, function()
-					if closed then return end
-					utility.tween(button, 0.45, {BackgroundTransparency = button:GetAttribute("restingTransparency") or 0}, ease, out)
-					utility.tween(button.UIStroke, 0.45, {Transparency = 0}, ease, out)
-					utility.tween(button.label, 0.45, {TextTransparency = 0}, ease, out)
+					if closed then
+						return
+					end
+					utility.tween(
+						button,
+						0.45,
+						{ BackgroundTransparency = button:GetAttribute("restingTransparency") or 0 },
+						ease,
+						out
+					)
+					utility.tween(button.UIStroke, 0.45, { Transparency = 0 }, ease, out)
+					utility.tween(button.label, 0.45, { TextTransparency = 0 }, ease, out)
 				end)
 			end
 		end)
@@ -1658,7 +1662,7 @@ function builder.dialog(container)
 		config = config or {}
 		local handle = {}
 		if library.isDialogOpen then
-			local entry = {config = config, handle = handle}
+			local entry = { config = config, handle = handle }
 			table.insert(queue, entry)
 			handle.close = function()
 				local index = table.find(queue, entry)
@@ -1675,7 +1679,6 @@ function builder.dialog(container)
 	return dialog
 end
 
-
 --------------------------------------
 -- button types ----------------------
 --------------------------------------
@@ -1691,7 +1694,7 @@ library.buttonTypes = {
 	accent = setmetatable({}, {
 		__index = function(_, key)
 			local accent = library.theme.accent
-			local ink = utility.contrast(accent)
+			local ink = utility.contrast(library.theme.accent)
 			if key == "fill" then
 				return accent
 			elseif key == "label" then
@@ -1727,20 +1730,18 @@ library.buttonTypes = {
 	},
 }
 
-
 --------------------------------------
 -- notification types ----------------
 --------------------------------------
 
 library.notificationTypes = {
-	default = {color = Color3.fromRGB(255, 255, 255), glyph = "•"},
-	info = {color = Color3.fromRGB(96, 165, 250), glyph = "i"},
-	success = {color = Color3.fromRGB(74, 222, 128), glyph = "✓"},
-	warning = {color = Color3.fromRGB(255, 195, 9), glyph = "!"},
-	error = {color = Color3.fromRGB(248, 113, 113), glyph = "×"},
-	loading = {color = Color3.fromRGB(255, 195, 9), spinner = true},
+	default = { color = Color3.fromRGB(255, 255, 255), glyph = "•" },
+	info = { color = Color3.fromRGB(96, 165, 250), glyph = "i" },
+	success = { color = Color3.fromRGB(74, 222, 128), glyph = "✓" },
+	warning = { color = Color3.fromRGB(255, 195, 9), glyph = "!" },
+	error = { color = Color3.fromRGB(248, 113, 113), glyph = "×" },
+	loading = { color = Color3.fromRGB(255, 195, 9), spinner = true },
 }
-
 
 --------------------------------------
 -- notifications ---------------------
@@ -1815,7 +1816,7 @@ function builder.notification(screen)
 			ZIndex = 301,
 			Parent = holder,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 10)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 10) }),
 			utility.create("UIStroke", {
 				Name = "UIStroke",
 				Color = Color3.fromRGB(30, 30, 30),
@@ -1836,7 +1837,7 @@ function builder.notification(screen)
 			ZIndex = 300,
 			Parent = holder,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 10)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 10) }),
 			utility.create("UIShadow", {
 				Name = "UIShadow",
 				Offset = UDim2.fromOffset(0, 4),
@@ -1859,7 +1860,7 @@ function builder.notification(screen)
 			ZIndex = 302,
 			Parent = card,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 		})
 
 		local glyph = utility.create("TextLabel", {
@@ -1897,9 +1898,9 @@ function builder.notification(screen)
 			ZIndex = 303,
 			Parent = badge,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 		})
-		local ringStroke = utility.create("UIStroke", {Color = style.color, Thickness = 2, Parent = ring})
+		local ringStroke = utility.create("UIStroke", { Color = style.color, Thickness = 2, Parent = ring })
 		local ringGradient = utility.create("UIGradient", {
 			Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0),
@@ -1977,10 +1978,13 @@ function builder.notification(screen)
 			ZIndex = 304,
 			Parent = card,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-			utility.create("UIStroke", {Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-			utility.create("UIPadding", {PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7)}),
-			utility.create("UIScale", {Name = "scale", Scale = 1}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			utility.create(
+				"UIStroke",
+				{ Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+			),
+			utility.create("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7) }),
+			utility.create("UIScale", { Name = "scale", Scale = 1 }),
 		})
 
 		local actions
@@ -2019,20 +2023,43 @@ function builder.notification(screen)
 					ZIndex = 303,
 					Parent = actions,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-					utility.create("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = look.stroke or look.fill, Thickness = look.stroke and 1 or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+					utility.create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = look.stroke or look.fill,
+							Thickness = look.stroke and 1 or 0,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}
+					),
 				})
 				button.MouseEnter:Connect(function()
-					utility.tween(button, 0.25, {BackgroundColor3 = look.hoverFill or look.fill, TextColor3 = look.hoverLabel or look.label}, ease, out)
-					utility.tween(button.UIStroke, 0.25, {Color = look.hoverStroke or look.stroke or look.fill}, ease, out)
+					utility.tween(
+						button,
+						0.25,
+						{ BackgroundColor3 = look.hoverFill or look.fill, TextColor3 = look.hoverLabel or look.label },
+						ease,
+						out
+					)
+					utility.tween(
+						button.UIStroke,
+						0.25,
+						{ Color = look.hoverStroke or look.stroke or look.fill },
+						ease,
+						out
+					)
 				end)
 				button.MouseLeave:Connect(function()
-					utility.tween(button, 0.3, {BackgroundColor3 = look.fill, TextColor3 = look.label}, ease, out)
-					utility.tween(button.UIStroke, 0.3, {Color = look.stroke or look.fill}, ease, out)
+					utility.tween(button, 0.3, { BackgroundColor3 = look.fill, TextColor3 = look.label }, ease, out)
+					utility.tween(button.UIStroke, 0.3, { Color = look.stroke or look.fill }, ease, out)
 				end)
 				button.InputBegan:Connect(function(input)
-					if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+					if
+						input.UserInputType == Enum.UserInputType.MouseButton1
+						or input.UserInputType == Enum.UserInputType.Touch
+					then
 						suppressCard = true
 					end
 				end)
@@ -2051,7 +2078,9 @@ function builder.notification(screen)
 		local count = 1
 		active[groupKey] = handle
 		function handle.bump()
-			if closed then return end
+			if closed then
+				return
+			end
 			count += 1
 			countPill.Text = "x" .. count
 			if not countPill.Visible then
@@ -2059,7 +2088,7 @@ function builder.notification(screen)
 				titleLabel.Size = UDim2.new(1, -96, 0, 16)
 			end
 			countPill.scale.Scale = 1.3
-			utility.tween(countPill.scale, 0.4, {Scale = 1}, ease, out)
+			utility.tween(countPill.scale, 0.4, { Scale = 1 }, ease, out)
 			if timed then
 				remaining = total
 				timer.Size = UDim2.new(1, 0, 0, 2)
@@ -2086,10 +2115,10 @@ function builder.notification(screen)
 		local function applyStyle(newStyle, animate)
 			local time = animate and 0.35 or 0
 			if animate then
-				utility.tween(badge, time, {BackgroundColor3 = newStyle.color}, ease, out)
-				utility.tween(glyph, time, {TextColor3 = newStyle.color}, ease, out)
-				utility.tween(timer, time, {BackgroundColor3 = newStyle.color}, ease, out)
-				utility.tween(ringStroke, time, {Color = newStyle.color}, ease, out)
+				utility.tween(badge, time, { BackgroundColor3 = newStyle.color }, ease, out)
+				utility.tween(glyph, time, { TextColor3 = newStyle.color }, ease, out)
+				utility.tween(timer, time, { BackgroundColor3 = newStyle.color }, ease, out)
+				utility.tween(ringStroke, time, { Color = newStyle.color }, ease, out)
 				icon.ImageColor3 = newStyle.color
 			else
 				badge.BackgroundColor3 = newStyle.color
@@ -2127,15 +2156,17 @@ function builder.notification(screen)
 		end)
 
 		function handle:close()
-			if closed then return end
+			if closed then
+				return
+			end
 			closed = true
 			if active[groupKey] == handle then
 				active[groupKey] = nil
 			end
-			utility.tween(card, 0.4, {GroupTransparency = 1, Position = UDim2.fromOffset(50, 0)}, ease, into)
-			utility.tween(card.UIStroke, 0.4, {Transparency = 1}, ease, into)
+			utility.tween(card, 0.4, { GroupTransparency = 1, Position = UDim2.fromOffset(50, 0) }, ease, into)
+			utility.tween(card.UIStroke, 0.4, { Transparency = 1 }, ease, into)
 			task.delay(0.3, function()
-				utility.tween(holder, 0.4, {Size = UDim2.new(1, 0, 0, 0)}, ease, out)
+				utility.tween(holder, 0.4, { Size = UDim2.new(1, 0, 0, 0) }, ease, out)
 				task.delay(0.42, function()
 					loop:Disconnect()
 					holder:Destroy()
@@ -2144,7 +2175,9 @@ function builder.notification(screen)
 		end
 
 		function handle:update(newConfig)
-			if closed then return end
+			if closed then
+				return
+			end
 			newConfig = newConfig or {}
 			if active[groupKey] == handle then
 				active[groupKey] = nil
@@ -2153,15 +2186,17 @@ function builder.notification(screen)
 				applyStyle(resolveType(newConfig.type), true)
 			end
 			local function swapText(label, text)
-				if text == nil or label.Text == text then return end
-				utility.tween(label, 0.15, {TextTransparency = 1}, ease, out)
+				if text == nil or label.Text == text then
+					return
+				end
+				utility.tween(label, 0.15, { TextTransparency = 1 }, ease, out)
 				task.delay(0.15, function()
 					label.Text = text
-					utility.tween(label, 0.3, {TextTransparency = 0}, ease, out)
+					utility.tween(label, 0.3, { TextTransparency = 0 }, ease, out)
 					task.defer(function()
 						if not closed then
-							utility.tween(holder, 0.35, {Size = UDim2.new(1, 0, 0, measure())}, ease, out)
-							utility.tween(card, 0.35, {Size = UDim2.new(1, 0, 0, measure())}, ease, out)
+							utility.tween(holder, 0.35, { Size = UDim2.new(1, 0, 0, measure()) }, ease, out)
+							utility.tween(card, 0.35, { Size = UDim2.new(1, 0, 0, measure()) }, ease, out)
 						end
 					end)
 				end)
@@ -2184,7 +2219,10 @@ function builder.notification(screen)
 			hovered = false
 		end)
 		card.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
 				task.defer(function()
 					if suppressCard then
 						suppressCard = false
@@ -2205,10 +2243,10 @@ function builder.notification(screen)
 		task.defer(function()
 			local height = measure()
 			card.Size = UDim2.new(1, 0, 0, height)
-			utility.tween(holder, 0.45, {Size = UDim2.new(1, 0, 0, height)}, ease, out)
+			utility.tween(holder, 0.45, { Size = UDim2.new(1, 0, 0, height) }, ease, out)
 			task.delay(0.08, function()
-				utility.tween(card, 0.55, {GroupTransparency = 0, Position = UDim2.fromOffset(0, 0)}, ease, out)
-				utility.tween(card.UIStroke, 0.55, {Transparency = 0}, ease, out)
+				utility.tween(card, 0.55, { GroupTransparency = 0, Position = UDim2.fromOffset(0, 0) }, ease, out)
+				utility.tween(card.UIStroke, 0.55, { Transparency = 0 }, ease, out)
 			end)
 		end)
 
@@ -2217,7 +2255,6 @@ function builder.notification(screen)
 
 	return instance
 end
-
 
 --------------------------------------
 -- library.new -----------------------
@@ -2234,48 +2271,18 @@ function library.new(config)
 	local title = config.title or "my script"
 	local subtitle = config.subtitle or ""
 	local configFolder = config.configFolder or config.title
-	local size = config.size or UDim2.fromOffset(700,400)
+	local size = config.size or UDim2.fromOffset(700, 400)
 
 	local screen = utility.create("ScreenGui", {
 		Name = title,
-		Parent = player.PlayerGui,
+		Parent = game.CoreGui,
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		ScreenInsets = Enum.ScreenInsets.None,
 	})
 
-	local dropdownOverlay = utility.create("Frame", {
-		Name = "dropdownOverlay",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromScale(0, 0),
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 1000,
-		Active = false,
-		ClipsDescendants = false,
-		Parent = screen,
-	})
-	utility.dropdownOverlay = dropdownOverlay
-
 	local canvas = builder.canvas(screen, size)
-	local mobile = userInputService.TouchEnabled
-	if mobile then
-		local mobileScale = utility.create("UIScale", {
-			Name = "mobileScale",
-			Parent = canvas,
-		})
-		local baseSize = Vector2.new(math.max(canvas.Size.X.Offset, 1), math.max(canvas.Size.Y.Offset, 1))
-		local function fitMobileViewport()
-			local camera = workspace.CurrentCamera
-			local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
-			mobileScale.Scale = math.min(1, math.max(0.35, (viewport.X - 24) / baseSize.X), math.max(0.35, (viewport.Y - 24) / baseSize.Y))
-		end
-		fitMobileViewport()
-		local camera = workspace.CurrentCamera
-		if camera then
-			table.insert(library.connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitMobileViewport))
-		end
-	end
 	local notification = builder.notification(screen)
 
 	local topbar = builder.topbar(canvas, title, subtitle, config.icon, config.display)
@@ -2289,7 +2296,7 @@ function library.new(config)
 		ZIndex = 10,
 		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 		Size = UDim2.new(1, -170, 1, 0),
-		Parent = canvas
+		Parent = canvas,
 	}, {
 		utility.create("Frame", {
 			AnchorPoint = Vector2.new(0, 0),
@@ -2300,10 +2307,9 @@ function library.new(config)
 			ZIndex = 10,
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			Size = UDim2.new(1, 0, 1, -50),
-		})
+		}),
 	})
 	local dialog = builder.dialog(content)
-
 
 	--------------------------------------
 	-- library funcs ---------------------
@@ -2316,7 +2322,6 @@ function library.new(config)
 		return notification:notify(config)
 	end
 
-
 	--------------------------------------
 	-- window ----------------------------
 	--------------------------------------
@@ -2327,28 +2332,10 @@ function library.new(config)
 		topbar = topbar,
 		sidebar = sidebar,
 		screen = screen,
-
 	}
 	window.originalSize = canvas.Size
 	window.isOpen = true
-	topbar.frame.Active = true
-	if mobile then
-		sidebar.frame.Size = UDim2.new(0, 124, 1, 0)
-		content.Position = UDim2.new(0, 130, 0, 0)
-		content.Size = UDim2.new(1, -135, 1, 0)
-		local topbarPadding = topbar.frame:FindFirstChildWhichIsA("UIPadding")
-		if topbarPadding then
-			topbarPadding.PaddingLeft = UDim.new(0, 10)
-			topbarPadding.PaddingRight = UDim.new(0, 8)
-		end
-		local sidebarPadding = sidebar.list:FindFirstChildWhichIsA("UIPadding")
-		if sidebarPadding then
-			sidebarPadding.PaddingLeft = UDim.new(0, 4)
-			sidebarPadding.PaddingRight = UDim.new(0, 4)
-		end
-	end
 	utility.setupDrag(canvas, topbar.frame)
-
 
 	--------------------------------------
 	-- resize ----------------------------
@@ -2366,7 +2353,16 @@ function library.new(config)
 		ZIndex = 50,
 		Parent = canvas,
 	})
-	for _, offset in {Vector2.new(12, 4), Vector2.new(8, 8), Vector2.new(12, 8), Vector2.new(4, 12), Vector2.new(8, 12), Vector2.new(12, 12)} do
+	for _, offset in
+		{
+			Vector2.new(12, 4),
+			Vector2.new(8, 8),
+			Vector2.new(12, 8),
+			Vector2.new(4, 12),
+			Vector2.new(8, 12),
+			Vector2.new(12, 12),
+		}
+	do
 		utility.create("Frame", {
 			Name = "dot",
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -2377,7 +2373,7 @@ function library.new(config)
 			ZIndex = 51,
 			Parent = grip,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 		})
 	end
 	local resizing, gripHovered = false, false
@@ -2385,20 +2381,29 @@ function library.new(config)
 	local function setGrip(color)
 		for _, dot in grip:GetChildren() do
 			if dot:IsA("Frame") then
-				utility.tween(dot, 0.25, {BackgroundColor3 = color}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(dot, 0.25, { BackgroundColor3 = color }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 			end
 		end
 	end
 	grip.MouseEnter:Connect(function()
 		gripHovered = true
-		if not resizing then setGrip(Color3.fromRGB(140, 140, 140)) end
+		if not resizing then
+			setGrip(Color3.fromRGB(140, 140, 140))
+		end
 	end)
 	grip.MouseLeave:Connect(function()
 		gripHovered = false
-		if not resizing then setGrip(Color3.fromRGB(60, 60, 60)) end
+		if not resizing then
+			setGrip(Color3.fromRGB(60, 60, 60))
+		end
 	end)
 	grip.InputBegan:Connect(function(input)
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		if
+			input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch
+		then
+			return
+		end
 		resizing = true
 		resizeStart = input.Position
 		startSize = canvas.AbsoluteSize
@@ -2406,50 +2411,80 @@ function library.new(config)
 		canvas:SetAttribute("resizing", true)
 		setGrip(library.theme.accent)
 	end)
-	table.insert(library.connections, userInputService.InputChanged:Connect(function(input)
-		if not resizing then return end
-		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		local delta = input.Position - resizeStart
-		local camera = workspace.CurrentCamera
-		local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
-		local w = math.clamp(startSize.X + delta.X, minSize.X, viewport.X - 20)
-		local h = math.clamp(startSize.Y + delta.Y, minSize.Y, viewport.Y - 20)
-		local anchor = canvas.AnchorPoint
-		canvas.Size = UDim2.fromOffset(w, h)
-		canvas.Position = startPosition + UDim2.fromOffset((w - startSize.X) * anchor.X, (h - startSize.Y) * anchor.Y)
-	end))
-	table.insert(library.connections, userInputService.InputEnded:Connect(function(input)
-		if not resizing then return end
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		resizing = false
-		window.originalSize = canvas.Size
-		canvas:SetAttribute("resizing", nil)
-		setGrip(gripHovered and Color3.fromRGB(140, 140, 140) or Color3.fromRGB(60, 60, 60))
-	end))
-	topbar.nav.close.Activated:Connect(function()
-		window:dialog({
-			title = "close window?",
-			body = "are you sure you want to unload the interface?",
-			type = "warning",
-			danger = true,
-			buttons = {
-				"no",
-				"yes",
-			},
-			callback = function(choice)
-				if choice == "yes" then
-					library:unload()
-				end
-			end,
-		})
+	table.insert(
+		library.connections,
+		userInputService.InputChanged:Connect(function(input)
+			if not resizing then
+				return
+			end
+			if
+				input.UserInputType ~= Enum.UserInputType.MouseMovement
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
+			local delta = input.Position - resizeStart
+			local camera = workspace.CurrentCamera
+			local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+			local w = math.clamp(startSize.X + delta.X, minSize.X, viewport.X - 20)
+			local h = math.clamp(startSize.Y + delta.Y, minSize.Y, viewport.Y - 20)
+			local anchor = canvas.AnchorPoint
+			canvas.Size = UDim2.fromOffset(w, h)
+			canvas.Position = startPosition
+				+ UDim2.fromOffset((w - startSize.X) * anchor.X, (h - startSize.Y) * anchor.Y)
+		end)
+	)
+	table.insert(
+		library.connections,
+		userInputService.InputEnded:Connect(function(input)
+			if not resizing then
+				return
+			end
+			if
+				input.UserInputType ~= Enum.UserInputType.MouseButton1
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
+			resizing = false
+			window.originalSize = canvas.Size
+			canvas:SetAttribute("resizing", nil)
+			setGrip(gripHovered and Color3.fromRGB(140, 140, 140) or Color3.fromRGB(60, 60, 60))
+		end)
+	)
+	topbar.nav.close.InputBegan:Connect(function(input)
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
+			window:dialog({
+				title = "close window?",
+				body = "are you sure you want to unload the interface?",
+				type = "warning",
+				danger = true,
+				buttons = {
+					"no",
+					"yes",
+				},
+				callback = function(choice)
+					if choice == "yes" then
+						library:unload()
+					end
+				end,
+			})
+		end
 	end)
 
-	topbar.nav.hide.Activated:Connect(function()
-		window:toggle(false)
+	topbar.nav.hide.InputBegan:Connect(function(input)
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
+			window:toggle(false)
+		end
 	end)
 
 	library.window = window
-
 
 	--------------------------------------
 	-- tooltips --------------------------
@@ -2465,9 +2500,26 @@ function library.new(config)
 		ZIndex = 950,
 		Parent = screen,
 	}, {
-		utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
-		utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual}),
-		utility.create("UIPadding", {PaddingTop = UDim.new(0, 7), PaddingBottom = UDim.new(0, 7), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10)}),
+		utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+		utility.create(
+			"UIStroke",
+			{
+				Name = "UIStroke",
+				Color = Color3.fromRGB(25, 25, 25),
+				Thickness = 1,
+				Transparency = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+			}
+		),
+		utility.create(
+			"UIPadding",
+			{
+				PaddingTop = UDim.new(0, 7),
+				PaddingBottom = UDim.new(0, 7),
+				PaddingLeft = UDim.new(0, 10),
+				PaddingRight = UDim.new(0, 10),
+			}
+		),
 		utility.create("TextLabel", {
 			Name = "text",
 			BackgroundTransparency = 1,
@@ -2479,10 +2531,14 @@ function library.new(config)
 			TextWrapped = true,
 			RichText = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+			FontFace = Font.new(
+				"rbxasset://fonts/families/Roboto.json",
+				Enum.FontWeight.Regular,
+				Enum.FontStyle.Normal
+			),
 			ZIndex = 951,
 		}, {
-			utility.create("UISizeConstraint", {MaxSize = Vector2.new(240, math.huge)}),
+			utility.create("UISizeConstraint", { MaxSize = Vector2.new(240, math.huge) }),
 		}),
 	})
 	local tooltipShadow = utility.create("Frame", {
@@ -2493,7 +2549,7 @@ function library.new(config)
 		ZIndex = 949,
 		Parent = screen,
 	}, {
-		utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+		utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
 		utility.create("UIShadow", {
 			Name = "UIShadow",
 			Offset = UDim2.fromOffset(0, 4),
@@ -2505,7 +2561,7 @@ function library.new(config)
 			Enabled = true,
 		}),
 	})
-	local tooltipScale = utility.create("UIScale", {Scale = 0.94, Parent = tooltipFrame})
+	local tooltipScale = utility.create("UIScale", { Scale = 0.94, Parent = tooltipFrame })
 	local tooltipProgress = Instance.new("NumberValue")
 	local tooltipOwner
 	local tooltipToken = 0
@@ -2536,7 +2592,10 @@ function library.new(config)
 		for index = solid + 1, count do
 			local alpha = math.clamp((typeHead - index + 1) / typeFade, 0, 1)
 			if alpha <= 0 then
-				table.insert(parts, '<font transparency="1">' .. esc(table.concat(typeChars, "", index, count)) .. "</font>")
+				table.insert(
+					parts,
+					'<font transparency="1">' .. esc(table.concat(typeChars, "", index, count)) .. "</font>"
+				)
 				break
 			end
 			table.insert(parts, string.format('<font transparency="%.2f">%s</font>', 1 - alpha, esc(typeChars[index])))
@@ -2559,7 +2618,7 @@ function library.new(config)
 		local goal = UDim2.fromOffset(bounds.X + 20, bounds.Y + 14)
 		tooltipFrame.text.Size = UDim2.fromOffset(bounds.X, bounds.Y)
 		if tooltipFrame.Visible and tooltipProgress.Value > 0.05 then
-			utility.tween(tooltipFrame, 0.35, {Size = goal}, quartEase, Enum.EasingDirection.Out)
+			utility.tween(tooltipFrame, 0.35, { Size = goal }, quartEase, Enum.EasingDirection.Out)
 		else
 			tooltipFrame.Size = goal
 		end
@@ -2575,10 +2634,12 @@ function library.new(config)
 	local function hideTip()
 		tooltipToken += 1
 		tooltipOwner = nil
-		if not tooltipShown then return end
+		if not tooltipShown then
+			return
+		end
 		tooltipShown = false
 		local token = tooltipToken
-		utility.tween(tooltipProgress, 0.25, {Value = 0}, quartEase, Enum.EasingDirection.Out)
+		utility.tween(tooltipProgress, 0.25, { Value = 0 }, quartEase, Enum.EasingDirection.Out)
 		task.delay(0.27, function()
 			if token == tooltipToken then
 				tooltipFrame.Visible = false
@@ -2603,29 +2664,34 @@ function library.new(config)
 		return Vector2.new(x, y)
 	end
 
-	table.insert(library.connections, runService.RenderStepped:Connect(function(dt)
-		if not tooltipFrame.Visible then return end
-		if typeHead < #typeChars + typeFade then
-			typeHead = math.min(typeHead + dt * typeSpeed, #typeChars + typeFade)
-			drawTip()
-		end
-		local p = tooltipProgress.Value
-		local size = tooltipFrame.AbsoluteSize
-		local goal = tipPos(size)
-		if not tooltipPos then
-			tooltipPos = goal
-		else
-			tooltipPos = tooltipPos:Lerp(goal, math.min(1, dt * 9))
-		end
-		local rise = (1 - p) * 6
-		tooltipFrame.Position = UDim2.fromOffset(tooltipPos.X, tooltipPos.Y + rise)
-		tooltipFrame.GroupTransparency = 1 - p
-		tooltipFrame.UIStroke.Transparency = 1 - p
-		tooltipScale.Scale = 0.94 + 0.06 * p
-		tooltipShadow.Position = tooltipFrame.Position
-		tooltipShadow.Size = UDim2.fromOffset(size.X, size.Y)
-		tooltipShadow.UIShadow.Transparency = 1 - 0.7 * p
-	end))
+	table.insert(
+		library.connections,
+		runService.RenderStepped:Connect(function(dt)
+			if not tooltipFrame.Visible then
+				return
+			end
+			if typeHead < #typeChars + typeFade then
+				typeHead = math.min(typeHead + dt * typeSpeed, #typeChars + typeFade)
+				drawTip()
+			end
+			local p = tooltipProgress.Value
+			local size = tooltipFrame.AbsoluteSize
+			local goal = tipPos(size)
+			if not tooltipPos then
+				tooltipPos = goal
+			else
+				tooltipPos = tooltipPos:Lerp(goal, math.min(1, dt * 9))
+			end
+			local rise = (1 - p) * 6
+			tooltipFrame.Position = UDim2.fromOffset(tooltipPos.X, tooltipPos.Y + rise)
+			tooltipFrame.GroupTransparency = 1 - p
+			tooltipFrame.UIStroke.Transparency = 1 - p
+			tooltipScale.Scale = 0.94 + 0.06 * p
+			tooltipShadow.Position = tooltipFrame.Position
+			tooltipShadow.Size = UDim2.fromOffset(size.X, size.Y)
+			tooltipShadow.UIShadow.Transparency = 1 - 0.7 * p
+		end)
+	)
 
 	local function showTip(target)
 		local text = target:GetAttribute("tooltip") or ""
@@ -2638,15 +2704,19 @@ function library.new(config)
 		typeTip(text)
 		tooltipFrame.Visible = true
 		tooltipShadow.Visible = true
-		utility.tween(tooltipProgress, 0.4, {Value = 1}, quartEase, Enum.EasingDirection.Out)
+		utility.tween(tooltipProgress, 0.4, { Value = 1 }, quartEase, Enum.EasingDirection.Out)
 	end
 
 	function window:tooltip(target, text)
-		if not target or not target:IsA("GuiObject") then return end
+		if not target or not target:IsA("GuiObject") then
+			return
+		end
 		target:SetAttribute("tooltip", text)
 		target.MouseEnter:Connect(function()
 			local current = target:GetAttribute("tooltip")
-			if not current or current == "" then return end
+			if not current or current == "" then
+				return
+			end
 			tooltipToken += 1
 			local token = tooltipToken
 			tooltipOwner = target
@@ -2655,12 +2725,16 @@ function library.new(config)
 				return
 			end
 			task.delay(0.35, function()
-				if token ~= tooltipToken or tooltipOwner ~= target or not window.isOpen then return end
+				if token ~= tooltipToken or tooltipOwner ~= target or not window.isOpen then
+					return
+				end
 				showTip(target)
 			end)
 		end)
 		target.MouseLeave:Connect(function()
-			if tooltipOwner ~= target then return end
+			if tooltipOwner ~= target then
+				return
+			end
 			tooltipToken += 1
 			local token = tooltipToken
 			task.delay(0.08, function()
@@ -2670,7 +2744,10 @@ function library.new(config)
 			end)
 		end)
 		target.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
 				if tooltipOwner == target or tooltipShown then
 					hideTip()
 				end
@@ -2684,7 +2761,6 @@ function library.new(config)
 	end
 	window.hideTooltip = hideTip
 
-
 	--------------------------------------
 	-- window funcs ----------------------
 	--------------------------------------
@@ -2695,54 +2771,29 @@ function library.new(config)
 		end
 
 		window.isOpen = state
-		if window.touchToggle then
-			window.touchToggle.Visible = not state
-		end
 
 		local shadow = canvas:FindFirstChild("UIShadow")
 		if shadow then
 			pcall(function()
-				utility.tween(shadow, state and 0.4 or 0.2, {Transparency = state and 0.35 or 1}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(
+					shadow,
+					state and 0.4 or 0.2,
+					{ Transparency = state and 0.35 or 1 },
+					Enum.EasingStyle.Quart,
+					Enum.EasingDirection.Out
+				)
 			end)
 		end
 
 		if state then
 			utility.tween(canvas, 0.3, {
-				Size = window.originalSize
+				Size = window.originalSize,
 			}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 		else
 			utility.tween(canvas, 0.3, {
-				Size = UDim2.new(
-					window.originalSize.X.Scale,
-					window.originalSize.X.Offset,
-					0,
-					0
-				)
-			},  Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+				Size = UDim2.new(window.originalSize.X.Scale, window.originalSize.X.Offset, 0, 0),
+			}, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 		end
-	end
-
-	if mobile then
-		local touchToggle = utility.create("TextButton", {
-			Name = "touchToggle",
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 16, 1, -16),
-			Size = UDim2.fromOffset(56, 56),
-			BackgroundColor3 = library.theme.accent,
-			Text = "UI",
-			TextColor3 = Color3.fromRGB(10, 10, 10),
-			TextScaled = true,
-			FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
-			Visible = false,
-			ZIndex = 100,
-			Parent = screen,
-		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-		})
-		window.touchToggle = touchToggle
-		table.insert(library.connections, touchToggle.Activated:Connect(function()
-			window:toggle(true)
-		end))
 	end
 
 	function window:setIcon(image)
@@ -2777,7 +2828,6 @@ function library.new(config)
 			window:toggle(not window.isOpen)
 		end
 	end)
-
 
 	--------------------------------------
 	-- tabs ------------------------------
@@ -2821,8 +2871,12 @@ function library.new(config)
 				TextScaled = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 
-				FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
-			})
+				FontFace = Font.new(
+					"rbxasset://fonts/families/Roboto.json",
+					Enum.FontWeight.Bold,
+					Enum.FontStyle.Normal
+				),
+			}),
 		})
 
 		return sectionFrame
@@ -2851,15 +2905,14 @@ function library.new(config)
 				ZIndex = 5,
 				BackgroundColor3 = Color3.fromRGB(25, 25, 25),
 				Size = UDim2.new(0.800000011920929, 0, 0, 1),
-			})
+			}),
 		})
 
 		return dividerFrame
 	end
 
-	local entranceCache = setmetatable({}, {__mode = "k"})
-	local entranceToken = setmetatable({}, {__mode = "k"})
-
+	local entranceCache = setmetatable({}, { __mode = "k" })
+	local entranceToken = setmetatable({}, { __mode = "k" })
 
 	--------------------------------------
 	-- entrance animations ---------------
@@ -2913,10 +2966,18 @@ function library.new(config)
 			end
 		end
 		task.delay(delay, function()
-			if entranceToken[element] ~= token or not element.Parent then return end
-			tweenService:Create(element, TweenInfo.new(settings.elementDuration, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-				Position = UDim2.fromOffset(0, 0),
-			}):Play()
+			if entranceToken[element] ~= token or not element.Parent then
+				return
+			end
+			tweenService
+				:Create(
+					element,
+					TweenInfo.new(settings.elementDuration, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+					{
+						Position = UDim2.fromOffset(0, 0),
+					}
+				)
+				:Play()
 			local fadeInfo = TweenInfo.new(settings.elementFade, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 			for inst, entry in cache do
 				if inst.Parent then
@@ -2935,7 +2996,9 @@ function library.new(config)
 
 	local function playEntrance(tab)
 		local list = tab and tab.list
-		if not list then return end
+		if not list then
+			return
+		end
 		local holders = {}
 		for _, holder in list:GetChildren() do
 			if holder:GetAttribute("entranceHolder") and holder.Visible then
@@ -2958,7 +3021,9 @@ function library.new(config)
 	end
 
 	local function wrapElement(list, element)
-		if element.Parent ~= list or element:GetAttribute("entranceHolder") or element:GetAttribute("wrapped") then return end
+		if element.Parent ~= list or element:GetAttribute("entranceHolder") or element:GetAttribute("wrapped") then
+			return
+		end
 		element:SetAttribute("wrapped", true)
 		local holder = Instance.new("Frame")
 		holder.Name = element.Name
@@ -2992,7 +3057,6 @@ function library.new(config)
 		end)
 	end
 
-
 	--------------------------------------
 	-- create tab ------------------------
 	--------------------------------------
@@ -3011,11 +3075,10 @@ function library.new(config)
 		local tabBtn
 		local tabContent
 
-		tabBtn = utility.create("TextButton", {
+		tabBtn = utility.create("TextLabel", {
 			Visible = true,
 			TextColor3 = Color3.fromRGB(0, 0, 0),
 			Text = tabName,
-			AutoButtonColor = false,
 			AnchorPoint = Vector2.new(0, 0),
 			Name = "tab",
 			BackgroundTransparency = 0,
@@ -3026,7 +3089,7 @@ function library.new(config)
 			TextSize = 14,
 			Size = UDim2.new(1, 0, -0.01, 38),
 			LayoutOrder = tabOrder,
-			Parent = sidebar.list
+			Parent = sidebar.list,
 		}, {
 			utility.create("ImageLabel", {
 				Visible = true,
@@ -3054,12 +3117,16 @@ function library.new(config)
 				Size = UDim2.new(1, -56, 0.39, 0),
 				TextScaled = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
-				FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+				FontFace = Font.new(
+					"rbxasset://fonts/families/Roboto.json",
+					Enum.FontWeight.Medium,
+					Enum.FontStyle.Normal
+				),
 			}),
 			utility.create("UICorner", {
 				Name = "UICorner",
 				CornerRadius = UDim.new(0, 10),
-			})
+			}),
 		})
 
 		tabContent = utility.create("CanvasGroup", {
@@ -3071,7 +3138,7 @@ function library.new(config)
 			ZIndex = 10,
 			BackgroundColor3 = Color3.fromRGB(200, 200, 200),
 			Size = UDim2.new(1, 0, 1, -15),
-			Parent = content.container
+			Parent = content.container,
 		}, {
 			utility.create("ScrollingFrame", {
 				AnchorPoint = Vector2.new(0, 0),
@@ -3098,8 +3165,7 @@ function library.new(config)
 					PaddingLeft = UDim.new(0, 6),
 					PaddingRight = UDim.new(0, 6),
 				}),
-			})
-
+			}),
 		})
 
 		tab.button = tabBtn
@@ -3116,10 +3182,17 @@ function library.new(config)
 			end
 		end)
 
-		tabBtn.Activated:Connect(function()
-			window:selectTab(tab)
+		tabBtn.InputBegan:Connect(function(input)
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				if not utility.isTop(tabBtn, input.Position.X, input.Position.Y) then
+					return
+				end
+				window:selectTab(tab)
+			end
 		end)
-
 
 		--------------------------------------
 		-- divider ---------------------------
@@ -3146,10 +3219,9 @@ function library.new(config)
 					ZIndex = 5,
 					BackgroundColor3 = Color3.fromRGB(25, 25, 25),
 					Size = UDim2.new(1, -10, 0, 1),
-				})
+				}),
 			})
 		end
-
 
 		--------------------------------------
 		-- player picker ---------------------
@@ -3165,7 +3237,6 @@ function library.new(config)
 
 			local selected = ""
 			local expanded = false
-			local scrollUnlockToken = 0
 			local multi = config.multi == true
 			local searchable = config.search == true
 			local picked = {}
@@ -3196,22 +3267,25 @@ function library.new(config)
 					BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 					Size = UDim2.new(0, 190, 1, -15),
 					ClipsDescendants = true,
-
 				}, {
 					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
+						Active = true,
 						BackgroundTransparency = 1,
 						Name = "list",
-						CanvasSize = UDim2.new(),
-						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-						ScrollingDirection = Enum.ScrollingDirection.Y,
-						ScrollBarThickness = 3,
-						ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90),
 						Position = UDim2.new(0, 5, 0, 50),
 						Visible = true,
 						ZIndex = 1,
 						BackgroundColor3 = Color3.fromRGB(25, 25, 25),
 						Size = UDim2.new(1, 50, 0, 50),
+						CanvasSize = UDim2.new(0, 0, 0, 0),
+						AutomaticCanvasSize = Enum.AutomaticSize.None,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollingEnabled = false,
+						ScrollBarThickness = 4,
+						ScrollBarImageTransparency = 1,
+						ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+						ClipsDescendants = true,
 					}, {
 						utility.create("UICorner", {
 							Name = "UICorner",
@@ -3230,7 +3304,6 @@ function library.new(config)
 							PaddingLeft = UDim.new(0, 0),
 							PaddingRight = UDim.new(0, 0),
 						}),
-
 					}),
 					utility.create("ImageLabel", {
 						Visible = true,
@@ -3290,18 +3363,18 @@ function library.new(config)
 							ZIndex = 5,
 							BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 							Size = UDim2.new(1, 0, 0, 1),
-						})
+						}),
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 
 				utility.create("TextLabel", {
@@ -3324,13 +3397,14 @@ function library.new(config)
 				utility.create("UICorner", {
 					Name = "UICorner",
 					CornerRadius = UDim.new(0, 5),
-				})
+				}),
 			})
 
 			local optionsFrame = dropdownFrame.options
 			optionsFrame.Active = true
-			local startOverlaySync, stopOverlaySync = utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
-			local listFrame = optionsFrame.list 
+			local listFrame = optionsFrame.list
+			local parentScroll = dropdownFrame:FindFirstAncestorWhichIsA("ScrollingFrame")
+			local parentScrollEnabled = parentScroll and parentScroll.ScrollingEnabled
 
 			local titleLabel = dropdownFrame.title
 			titleLabel.Text = title
@@ -3359,7 +3433,7 @@ function library.new(config)
 					ZIndex = 15,
 					Parent = label,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 				})
 				local function sync()
 					avatar.ImageTransparency = label.TextTransparency
@@ -3409,8 +3483,17 @@ function library.new(config)
 					ZIndex = 14,
 					Parent = optionsFrame.list,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = Color3.fromRGB(25, 25, 25),
+							Thickness = 1,
+							Transparency = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+						}
+					),
 					utility.create("ImageLabel", {
 						Name = "icon",
 						BackgroundTransparency = 1,
@@ -3435,7 +3518,11 @@ function library.new(config)
 						TextSize = 13,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						ClearTextOnFocus = false,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Regular,
+							Enum.FontStyle.Normal
+						),
 						ZIndex = 15,
 					}),
 				})
@@ -3463,9 +3550,12 @@ function library.new(config)
 
 			local suppressToggle = false
 			if searchBox then
-				for _, target in {searchBox.Parent, searchBox} do
+				for _, target in { searchBox.Parent, searchBox } do
 					target.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+						if
+							input.UserInputType == Enum.UserInputType.MouseButton1
+							or input.UserInputType == Enum.UserInputType.Touch
+						then
 							suppressToggle = true
 						end
 					end)
@@ -3498,6 +3588,8 @@ function library.new(config)
 
 			local optionButtons = {}
 			local animToken = 0
+			local scrollToken = 0
+			local visibleOptionCount = 0
 			local valueToken = 0
 			local quint = Enum.EasingStyle.Quart
 			local sine = Enum.EasingStyle.Quart
@@ -3526,16 +3618,24 @@ function library.new(config)
 
 			local function paintOption(button, time)
 				time = time or 0.35
-				utility.tween(button.label, time, {Position = UDim2.new(0, optionLabelX(button), 0, 9)}, quint, out)
-				utility.tween(button.bar, time, {Size = UDim2.new(0, 2, 0, button:GetAttribute("selected") and 12 or 0)}, quint, out)
+				utility.tween(button.label, time, { Position = UDim2.new(0, optionLabelX(button), 0, 9) }, quint, out)
+				utility.tween(
+					button.bar,
+					time,
+					{ Size = UDim2.new(0, 2, 0, button:GetAttribute("selected") and 12 or 0) },
+					quint,
+					out
+				)
 			end
 
 			local function setShadow(button, value, time)
 				local shadow = button:FindFirstChild("UIShadow")
-				if not shadow then return end
+				if not shadow then
+					return
+				end
 				pcall(function()
 					if time then
-						utility.tween(shadow, time, {Transparency = value}, sine, out)
+						utility.tween(shadow, time, { Transparency = value }, sine, out)
 					else
 						shadow.Transparency = value
 					end
@@ -3545,15 +3645,23 @@ function library.new(config)
 			local function setValue(text)
 				valueToken += 1
 				local token = valueToken
-				utility.tween(valueLabel, 0.15, {TextTransparency = 1, Position = valueBase - UDim2.fromOffset(0, 6)}, sine, Enum.EasingDirection.In)
+				utility.tween(
+					valueLabel,
+					0.15,
+					{ TextTransparency = 1, Position = valueBase - UDim2.fromOffset(0, 6) },
+					sine,
+					Enum.EasingDirection.In
+				)
 				task.delay(0.12, function()
-					if token ~= valueToken then return end
+					if token ~= valueToken then
+						return
+					end
 					valueLabel.Text = text
 					valueIcon.Image = headIcon()
 					valueIcon.Visible = valueIcon.Image ~= ""
 					valueBase = UDim2.new(0, valueIcon.Visible and 34 or 10, 0, (description and 13 or 8))
 					valueLabel.Position = valueBase + UDim2.fromOffset(0, 6)
-					utility.tween(valueLabel, 0.4, {TextTransparency = 0, Position = valueBase}, quint, out)
+					utility.tween(valueLabel, 0.4, { TextTransparency = 0, Position = valueBase }, quint, out)
 				end)
 			end
 
@@ -3567,15 +3675,29 @@ function library.new(config)
 			end
 
 			local function fadeSearch(visible, staggered, token)
-				if not searchBox then return end
+				if not searchBox then
+					return
+				end
 				local holder = searchBox.Parent
 				local function apply(time)
 					local goal = visible and 0 or 1
-					utility.tween(holder, time, {BackgroundTransparency = goal}, sine, out)
-					utility.tween(holder.UIStroke, time, {Transparency = goal}, sine, out)
-					utility.tween(holder.icon, time, {ImageTransparency = goal, Position = UDim2.new(0, visible and 9 or 3, 0.5, 0)}, quint, out)
-					utility.tween(searchBox, time, {TextTransparency = goal, Position = UDim2.fromOffset(visible and 28 or 22, 0)}, quint, out)
-					utility.tween(searchDivider.line, time, {BackgroundTransparency = goal}, sine, out)
+					utility.tween(holder, time, { BackgroundTransparency = goal }, sine, out)
+					utility.tween(holder.UIStroke, time, { Transparency = goal }, sine, out)
+					utility.tween(
+						holder.icon,
+						time,
+						{ ImageTransparency = goal, Position = UDim2.new(0, visible and 9 or 3, 0.5, 0) },
+						quint,
+						out
+					)
+					utility.tween(
+						searchBox,
+						time,
+						{ TextTransparency = goal, Position = UDim2.fromOffset(visible and 28 or 22, 0) },
+						quint,
+						out
+					)
+					utility.tween(searchDivider.line, time, { BackgroundTransparency = goal }, sine, out)
 				end
 				if visible and staggered then
 					holder.BackgroundTransparency = 1
@@ -3586,7 +3708,9 @@ function library.new(config)
 					searchBox.Position = UDim2.fromOffset(22, 0)
 					searchDivider.line.BackgroundTransparency = 1
 					task.delay(0.08, function()
-						if token ~= animToken then return end
+						if token ~= animToken then
+							return
+						end
 						apply(0.4)
 					end)
 				else
@@ -3594,78 +3718,97 @@ function library.new(config)
 				end
 			end
 
-			local function setOptionsVisible(visible, staggered)
+			local function setOptionsVisible(visible, staggered, visibleHeight)
 				animToken += 1
 				local token = animToken
 				fadeSearch(visible, staggered, token)
 				local searchOffset = searchBox and 0.05 or 0
-				for index, button in optionButtons do
+				local visibleIndex = 0
+				local viewportTop = listFrame.AbsolutePosition.Y
+				local viewportBottom = viewportTop + (visibleHeight or listFrame.AbsoluteSize.Y)
+				for _, button in optionButtons do
 					local function apply(time)
 						local goal = visible and 0 or 1
-						utility.tween(button, time, {BackgroundTransparency = goal}, sine, out)
-						utility.tween(button.UIStroke, time, {Transparency = goal}, sine, out)
-						utility.tween(button.bar, time, {BackgroundTransparency = goal}, sine, out)
+						utility.tween(button, time, { BackgroundTransparency = goal }, sine, out)
+						utility.tween(button.UIStroke, time, { Transparency = goal }, sine, out)
+						utility.tween(button.bar, time, { BackgroundTransparency = goal }, sine, out)
 						utility.tween(button.label, time, {
 							TextTransparency = goal,
 							Position = UDim2.new(0, optionLabelX(button) - (visible and 0 or 6), 0, 9),
 						}, quint, out)
 						setShadow(button, visible and 0.65 or 1, time)
 					end
-					if visible and staggered then
+					local buttonTop = button.AbsolutePosition.Y
+					local buttonBottom = buttonTop + button.AbsoluteSize.Y
+					local inInitialViewport = button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom
+					if visible and staggered and inInitialViewport then
+						visibleIndex += 1
 						hideOptionInstantly(button)
-						task.delay(0.08 + searchOffset + (index - 1) * 0.05, function()
-							if token ~= animToken then return end
+						task.delay(0.08 + searchOffset + (visibleIndex - 1) * 0.05, function()
+							if token ~= animToken then
+								return
+							end
 							apply(0.4)
 						end)
 					else
-						apply(visible and 0.3 or 0.15)
+						apply(visible and 0 or 0.15)
 					end
 				end
 			end
 
 			local update
+			local toggleExpand
 
 			local function closeAfterPick()
 				task.delay(0.12, function()
 					if expanded then
-						expanded = false
-						if library.popupOwner == dropdownFrame then
-							library.popupOwner = nil
-							library.popupFrame = nil
-							library.closePopup = nil
-						end
-						if stopOverlaySync then stopOverlaySync() end
-						update(true)
+						toggleExpand()
 					end
 				end)
 			end
 
 			update = function(animate)
 				local listHeight = listFrame.UIListLayout.AbsoluteContentSize.Y + 10
-				local totalHeight = listHeight - (description and 0 or -10)
+				local viewportHeight = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 600
+				local availableHeight = math.max(60, viewportHeight - listFrame.AbsolutePosition.Y - 12)
+				local visibleHeight = expanded and math.min(listHeight, availableHeight) or 0
+				local totalHeight = visibleHeight - (description and 0 or -10)
+
+				listFrame.CanvasSize = UDim2.new(0, 0, 0, listHeight)
+				visibleOptionCount = 0
+				if expanded then
+					local viewportTop = listFrame.AbsolutePosition.Y
+					local viewportBottom = viewportTop + visibleHeight
+					for _, button in optionButtons do
+						local buttonTop = button.AbsolutePosition.Y
+						local buttonBottom = buttonTop + button.AbsoluteSize.Y
+						if button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom then
+							visibleOptionCount += 1
+						end
+					end
+				end
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
-				local desiredHeight = (description and 54 or 44) + (expanded and totalHeight or -15)
-				optionsFrame:SetAttribute("desiredHeight", desiredHeight)
-				optionsFrame:SetAttribute("expanded", expanded)
 				utility.tween(optionsFrame, 0.5, {
-					Size = UDim2.new(0, stacked and (dropdownFrame.optionsAnchor and dropdownFrame.optionsAnchor.AbsoluteSize.X or optionsFrame.AbsoluteSize.X) or 190, 0, desiredHeight)
+					Size = stacked
+							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
 				utility.tween(listFrame, 0.5, {
-					Size = expanded and UDim2.new(1, -10, 0, math.max(0, desiredHeight - listFrame.Position.Y.Offset - 5)) or UDim2.new(1, -10, 0, 0)
+					Size = UDim2.new(1, -10, 0, visibleHeight),
 				}, quint, out)
 
 				utility.tween(chevron, 0.5, {
-					Rotation = expanded and -180 or 0
+					Rotation = expanded and -180 or 0,
 				}, quint, out)
 
 				utility.tween(optionsFrame.UIStroke, 0.3, {
-					Transparency = expanded and 0 or 1
+					Transparency = expanded and 0 or 1,
 				}, sine, out)
 
 				utility.tween(optionsFrame, 0.4, {
-					BackgroundColor3 = expanded and Color3.fromRGB(15, 15, 15) or Color3.fromRGB(20, 20, 20)
+					BackgroundColor3 = expanded and Color3.fromRGB(15, 15, 15) or Color3.fromRGB(20, 20, 20),
 				}, sine, out)
 
 				if expanded then
@@ -3682,7 +3825,7 @@ function library.new(config)
 				end
 
 				if animate then
-					setOptionsVisible(expanded, expanded)
+					setOptionsVisible(expanded, expanded, visibleHeight)
 				end
 
 				local function optionsChanged()
@@ -3697,7 +3840,9 @@ function library.new(config)
 					return false
 				end
 
-				if not optionsChanged() then return end
+				if not optionsChanged() then
+					return
+				end
 
 				for _, child in pairs(listFrame:GetChildren()) do
 					if child:IsA("Frame") and child.Name ~= "searchBox" and child.Name ~= "searchDivider" then
@@ -3723,7 +3868,7 @@ function library.new(config)
 						}),
 						utility.create("UIStroke", {
 							Enabled = true,
-							Color = Color3.fromRGB(25, 25, 25),
+							Color = Co	lor3.fromRGB(25, 25, 25),
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
 							LineJoinMode = Enum.LineJoinMode.Round,
 							Name = "UIStroke",
@@ -3734,7 +3879,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -3759,19 +3904,23 @@ function library.new(config)
 							TextSize = 14,
 							TextScaled = true,
 							TextXAlignment = Enum.TextXAlignment.Left,
-							FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+							FontFace = Font.new(
+								"rbxasset://fonts/families/Roboto.json",
+								Enum.FontWeight.Regular,
+								Enum.FontStyle.Normal
+							),
 							Size = UDim2.new(0, 130, 0, 12),
 						}),
 						utility.create("UIShadow", {
 							Offset = UDim2.new(0, 0, 0, 0),
-							Transparency = .65,
+							Transparency = 0.65,
 							Name = "UIShadow",
 							BlurRadius = UDim.new(0, 15),
 							Color = Color3.fromRGB(0, 0, 0),
 							ZIndex = 1,
 							Spread = UDim2.new(0, 0, 0, 0),
 							Enabled = true,
-						})
+						}),
 					})
 
 					button:SetAttribute("option", option)
@@ -3796,8 +3945,13 @@ function library.new(config)
 					end)
 
 					button.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-							if not expanded then return end
+						if
+							input.UserInputType == Enum.UserInputType.MouseButton1
+							or input.UserInputType == Enum.UserInputType.Touch
+						then
+							if not expanded then
+								return
+							end
 							suppressToggle = true
 							if multi then
 								picked[option] = not picked[option] or nil
@@ -3833,12 +3987,14 @@ function library.new(config)
 				hideOptionInstantly(button)
 				button.Size = UDim2.new(1, -10, 0, 0)
 				button.Visible = true
-				utility.tween(button, 0.35, {Size = fullOptionSize}, quint, out)
+				utility.tween(button, 0.35, { Size = fullOptionSize }, quint, out)
 				task.delay(delayTime, function()
-					if button:GetAttribute("filterToken") ~= token or not expanded then return end
-					utility.tween(button, 0.35, {BackgroundTransparency = 0}, sine, out)
-					utility.tween(button.UIStroke, 0.35, {Transparency = 0}, sine, out)
-					utility.tween(button.bar, 0.35, {BackgroundTransparency = 0}, sine, out)
+					if button:GetAttribute("filterToken") ~= token or not expanded then
+						return
+					end
+					utility.tween(button, 0.35, { BackgroundTransparency = 0 }, sine, out)
+					utility.tween(button.UIStroke, 0.35, { Transparency = 0 }, sine, out)
+					utility.tween(button.bar, 0.35, { BackgroundTransparency = 0 }, sine, out)
 					utility.tween(button.label, 0.4, {
 						TextTransparency = 0,
 						Position = UDim2.new(0, optionLabelX(button), 0, 9),
@@ -3849,24 +4005,28 @@ function library.new(config)
 
 			local function popOut(button)
 				local token = bump(button)
-				utility.tween(button, 0.15, {BackgroundTransparency = 1}, sine, out)
-				utility.tween(button.UIStroke, 0.15, {Transparency = 1}, sine, out)
-				utility.tween(button.bar, 0.15, {BackgroundTransparency = 1}, sine, out)
+				utility.tween(button, 0.15, { BackgroundTransparency = 1 }, sine, out)
+				utility.tween(button.UIStroke, 0.15, { Transparency = 1 }, sine, out)
+				utility.tween(button.bar, 0.15, { BackgroundTransparency = 1 }, sine, out)
 				utility.tween(button.label, 0.2, {
 					TextTransparency = 1,
 					Position = UDim2.new(0, optionLabelX(button) - 6, 0, 9),
 				}, quint, out)
 				setShadow(button, 1, 0.15)
-				utility.tween(button, 0.3, {Size = UDim2.new(1, -10, 0, 0)}, quint, out)
+				utility.tween(button, 0.3, { Size = UDim2.new(1, -10, 0, 0) }, quint, out)
 				task.delay(0.3, function()
-					if button:GetAttribute("filterToken") ~= token then return end
+					if button:GetAttribute("filterToken") ~= token then
+						return
+					end
 					button.Visible = false
 					button.Size = fullOptionSize
 				end)
 			end
 
 			local function filter()
-				if not searchBox then return end
+				if not searchBox then
+					return
+				end
 				local query = string.lower(searchBox.Text)
 				local shown = 0
 				for _, button in optionButtons do
@@ -3893,35 +4053,54 @@ function library.new(config)
 				searchBox:GetPropertyChangedSignal("Text"):Connect(filter)
 			end
 
-			local function toggleExpand()
+			toggleExpand = function()
 				expanded = not expanded
-				scrollUnlockToken += 1
-				local currentScrollUnlockToken = scrollUnlockToken
-				listFrame.ScrollingEnabled = false
+				scrollToken += 1
+				local currentScrollToken = scrollToken
 				if expanded then
-					task.delay(0.5, function()
-						if expanded and currentScrollUnlockToken == scrollUnlockToken and listFrame.Parent then
-							listFrame.ScrollingEnabled = true
-						end
-					end)
+					listFrame.ScrollingEnabled = false
+					listFrame.ScrollBarImageTransparency = 1
+					listFrame.CanvasPosition = Vector2.zero
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
+					if parentScroll then
+						parentScroll.ScrollingEnabled = false
+					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					if startOverlaySync then startOverlaySync() end
+					utility.openRoom(optionsFrame)
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
 						end
 					end
-				elseif library.popupOwner == dropdownFrame then
-					library.popupOwner = nil
-					library.popupFrame = nil
-					if stopOverlaySync then stopOverlaySync() end
-					library.closePopup = nil
+				else
+					listFrame.ScrollingEnabled = false
+					listFrame.ScrollBarImageTransparency = 1
+					if parentScroll then
+						parentScroll.ScrollingEnabled = parentScrollEnabled
+					end
+					if library.popupOwner == dropdownFrame then
+						library.popupOwner = nil
+						library.popupFrame = nil
+						utility.closeRoom()
+						library.closePopup = nil
+					end
 				end
 				update(true)
+				if expanded then
+					local searchOffset = searchBox and 0.05 or 0
+					local animationDuration = math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
+					task.delay(animationDuration, function()
+						if expanded and scrollToken == currentScrollToken and listFrame.Parent then
+							listFrame.ScrollingEnabled = true
+							if listFrame.CanvasSize.Y.Offset > listFrame.AbsoluteSize.Y + 1 then
+								listFrame.ScrollBarImageTransparency = 0
+							end
+						end
+					end)
+				end
 				if searchBox then
 					if expanded then
 						task.delay(0.15, function()
@@ -3940,7 +4119,7 @@ function library.new(config)
 				end
 			end
 
-			local conn1,conn2
+			local conn1, conn2
 
 			conn1 = listFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 				if expanded then
@@ -3951,8 +4130,13 @@ function library.new(config)
 			table.insert(library.connections, conn1)
 
 			conn2 = optionsFrame.InputBegan:Connect(function(input)
-				if not utility.isTop(optionsFrame, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				if not utility.isTop(optionsFrame, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
 					task.defer(function()
 						if suppressToggle then
 							suppressToggle = false
@@ -3961,7 +4145,7 @@ function library.new(config)
 						toggleExpand()
 					end)
 				end
-			end)		
+			end)
 
 			table.insert(library.connections, conn2)
 
@@ -3983,7 +4167,7 @@ function library.new(config)
 				set = function(_, value, skipCallback)
 					if multi then
 						table.clear(picked)
-						for _, option in (type(value) == "table" and value or {value}) do
+						for _, option in (type(value) == "table" and value or { value }) do
 							picked[option] = true
 						end
 						for _, button in optionButtons do
@@ -3991,7 +4175,9 @@ function library.new(config)
 							paintOption(button, 0.4)
 						end
 						setValue(pickedText())
-						if not skipCallback then callback(getPicked()) end
+						if not skipCallback then
+							callback(getPicked())
+						end
 					else
 						selected = value
 						for _, button in optionButtons do
@@ -3999,7 +4185,9 @@ function library.new(config)
 							paintOption(button, 0.4)
 						end
 						setValue(labelOf(value, true))
-						if not skipCallback then callback(selected) end
+						if not skipCallback then
+							callback(selected)
+						end
 					end
 				end,
 			}
@@ -4016,12 +4204,14 @@ function library.new(config)
 
 			local function remember(target)
 				local key = tostring(target.UserId)
-				known[key] = {name = target.Name, display = target.DisplayName}
+				known[key] = { name = target.Name, display = target.DisplayName }
 				return key
 			end
 
 			local function playerOf(key)
-				if not key or key == "" then return nil end
+				if not key or key == "" then
+					return nil
+				end
 				return players:GetPlayerByUserId(tonumber(key))
 			end
 
@@ -4056,13 +4246,17 @@ function library.new(config)
 			end
 
 			local function imageOf(key)
-				if not key or key == "" or not known[key] then return "" end
+				if not key or key == "" or not known[key] then
+					return ""
+				end
 				return "rbxthumb://type=AvatarHeadShot&id=" .. key .. "&w=48&h=48"
 			end
 
 			local function findText(key)
 				local info = known[key]
-				if not info then return "" end
+				if not info then
+					return ""
+				end
 				return info.name .. " " .. info.display
 			end
 
@@ -4101,7 +4295,7 @@ function library.new(config)
 			local function toKeys(value)
 				if multi then
 					local list = {}
-					for _, item in (type(value) == "table" and value or {value}) do
+					for _, item in (type(value) == "table" and value or { value }) do
 						local key = keyOf(item)
 						if key then
 							table.insert(list, key)
@@ -4140,7 +4334,7 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = tab.list,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 				})
 
 				utility.create("TextLabel", {
@@ -4198,8 +4392,16 @@ function library.new(config)
 						ZIndex = 10,
 						Parent = frame,
 					}, {
-						utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-						utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+						utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+						utility.create(
+							"UIStroke",
+							{
+								Name = "UIStroke",
+								Color = Color3.fromRGB(25, 25, 25),
+								Thickness = 1,
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							}
+						),
 						utility.create("ImageLabel", {
 							Name = "icon",
 							BackgroundTransparency = 1,
@@ -4228,10 +4430,10 @@ function library.new(config)
 						Parent = holder,
 					})
 					searchBox.Focused:Connect(function()
-						utility.tween(holder.UIStroke, 0.3, {Color = Color3.fromRGB(30, 30, 30)}, quart, out)
+						utility.tween(holder.UIStroke, 0.3, { Color = Color3.fromRGB(30, 30, 30) }, quart, out)
 					end)
 					searchBox.FocusLost:Connect(function()
-						utility.tween(holder.UIStroke, 0.3, {Color = Color3.fromRGB(25, 25, 25)}, quart, out)
+						utility.tween(holder.UIStroke, 0.3, { Color = Color3.fromRGB(25, 25, 25) }, quart, out)
 					end)
 				end
 
@@ -4249,8 +4451,19 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = frame,
 				}, {
-					utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}),
-					utility.create("UIPadding", {PaddingTop = UDim.new(0, 1), PaddingBottom = UDim.new(0, 1), PaddingLeft = UDim.new(0, 1), PaddingRight = UDim.new(0, 6)}),
+					utility.create(
+						"UIListLayout",
+						{ Name = "UIListLayout", Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }
+					),
+					utility.create(
+						"UIPadding",
+						{
+							PaddingTop = UDim.new(0, 1),
+							PaddingBottom = UDim.new(0, 1),
+							PaddingLeft = UDim.new(0, 1),
+							PaddingRight = UDim.new(0, 6),
+						}
+					),
 				})
 
 				local empty = utility.create("TextLabel", {
@@ -4277,30 +4490,52 @@ function library.new(config)
 
 				local function textX(row)
 					local x = 46
-					if isSelected(row.Name) then x += 6 end
-					if row:GetAttribute("hovered") then x += 3 end
+					if isSelected(row.Name) then
+						x += 6
+					end
+					if row:GetAttribute("hovered") then
+						x += 3
+					end
 					return x
 				end
 
 				local function paint(row, time)
 					time = time or 0.35
 					local on = isSelected(row.Name)
-					utility.tween(row.text, time, {Position = UDim2.new(0, textX(row), 0, 0)}, quart, out)
-					utility.tween(row.avatar, time, {Position = UDim2.new(0, textX(row) - 34, 0.5, 0)}, quart, out)
-					utility.tween(row.bar, time, {Size = UDim2.new(0, 2, 0, on and 16 or 0)}, quart, out)
-					utility.tween(row, time, {BackgroundColor3 = on and Color3.fromRGB(25, 25, 25) or Color3.fromRGB(20, 20, 20)}, quart, out)
-					utility.tween(row.UIStroke, time, {Color = on and Color3.fromRGB(30, 30, 30) or Color3.fromRGB(25, 25, 25)}, quart, out)
+					utility.tween(row.text, time, { Position = UDim2.new(0, textX(row), 0, 0) }, quart, out)
+					utility.tween(row.avatar, time, { Position = UDim2.new(0, textX(row) - 34, 0.5, 0) }, quart, out)
+					utility.tween(row.bar, time, { Size = UDim2.new(0, 2, 0, on and 16 or 0) }, quart, out)
+					utility.tween(
+						row,
+						time,
+						{ BackgroundColor3 = on and Color3.fromRGB(25, 25, 25) or Color3.fromRGB(20, 20, 20) },
+						quart,
+						out
+					)
+					utility.tween(
+						row.UIStroke,
+						time,
+						{ Color = on and Color3.fromRGB(30, 30, 30) or Color3.fromRGB(25, 25, 25) },
+						quart,
+						out
+					)
 				end
 
 				local function fade(row, visible, time)
 					local goal = visible and 0 or 1
-					utility.tween(row, time, {BackgroundTransparency = goal}, quart, out)
-					utility.tween(row.UIStroke, time, {Transparency = goal}, quart, out)
-					utility.tween(row.bar, time, {BackgroundTransparency = goal}, quart, out)
-					utility.tween(row.avatar, time, {ImageTransparency = goal, BackgroundTransparency = goal}, quart, out)
+					utility.tween(row, time, { BackgroundTransparency = goal }, quart, out)
+					utility.tween(row.UIStroke, time, { Transparency = goal }, quart, out)
+					utility.tween(row.bar, time, { BackgroundTransparency = goal }, quart, out)
+					utility.tween(
+						row.avatar,
+						time,
+						{ ImageTransparency = goal, BackgroundTransparency = goal },
+						quart,
+						out
+					)
 					for _, label in row.text:GetChildren() do
 						if label:IsA("TextLabel") then
-							utility.tween(label, time, {TextTransparency = goal}, quart, out)
+							utility.tween(label, time, { TextTransparency = goal }, quart, out)
 						end
 					end
 				end
@@ -4314,10 +4549,12 @@ function library.new(config)
 					end
 					local total = 0
 					for _, row in rows do
-						if row:GetAttribute("leaving") ~= true then total += 1 end
+						if row:GetAttribute("leaving") ~= true then
+							total += 1
+						end
 					end
 					countLabel.Text = total == 1 and "1 player" or (total .. " players")
-					utility.tween(empty, 0.3, {TextTransparency = shown == 0 and 0 or 1}, quart, out)
+					utility.tween(empty, 0.3, { TextTransparency = shown == 0 and 0 or 1 }, quart, out)
 					empty.Text = total == 0 and "nobody here" or "no matches"
 				end
 
@@ -4325,7 +4562,9 @@ function library.new(config)
 					if multi then
 						local list = {}
 						for _, key in keys() do
-							if picked[key] then table.insert(list, key) end
+							if picked[key] then
+								table.insert(list, key)
+							end
 						end
 						callback(toPlayers(list))
 					else
@@ -4344,18 +4583,26 @@ function library.new(config)
 						ZIndex = 10,
 						Parent = scroll,
 					}, {
-						utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-						utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+						utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+						utility.create(
+							"UIStroke",
+							{
+								Name = "UIStroke",
+								Color = Color3.fromRGB(25, 25, 25),
+								Thickness = 1,
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							}
+						),
 						utility.create("Frame", {
 							Name = "bar",
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 6, 0.5, 0),
 							Size = UDim2.new(0, 2, 0, 0),
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							ZIndex = 11,
 						}, {
-							utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+							utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 						}),
 						utility.create("ImageLabel", {
 							Name = "avatar",
@@ -4366,7 +4613,7 @@ function library.new(config)
 							Image = imageOf(key),
 							ZIndex = 11,
 						}, {
-							utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+							utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 						}),
 						utility.create("Frame", {
 							Name = "text",
@@ -4395,7 +4642,14 @@ function library.new(config)
 					end
 					if show == "both" then
 						line("display", info.display, Color3.fromRGB(255, 255, 255), Enum.FontWeight.Medium, 0.33, 14)
-						line("username", "@" .. info.name, Color3.fromRGB(100, 100, 100), Enum.FontWeight.Regular, 0.7, 12)
+						line(
+							"username",
+							"@" .. info.name,
+							Color3.fromRGB(100, 100, 100),
+							Enum.FontWeight.Regular,
+							0.7,
+							12
+						)
 					elseif show == "username" then
 						line("username", info.name, Color3.fromRGB(255, 255, 255), Enum.FontWeight.Medium, 0.5, 14)
 					else
@@ -4427,13 +4681,22 @@ function library.new(config)
 						paint(row, 0.35)
 					end)
 					row.InputBegan:Connect(function(input)
-						if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-						if not utility.isTop(row, input.Position.X, input.Position.Y) then return end
+						if
+							input.UserInputType ~= Enum.UserInputType.MouseButton1
+							and input.UserInputType ~= Enum.UserInputType.Touch
+						then
+							return
+						end
+						if not utility.isTop(row, input.Position.X, input.Position.Y) then
+							return
+						end
 						if multi then
 							picked[key] = not picked[key] or nil
 							paint(row, 0.4)
 						else
-							if selectedKey == key then return end
+							if selectedKey == key then
+								return
+							end
 							selectedKey = key
 							for _, other in rows do
 								paint(other, 0.4)
@@ -4447,7 +4710,7 @@ function library.new(config)
 					if animate then
 						row.Size = UDim2.new(1, 0, 0, 0)
 						fade(row, false, 0)
-						utility.tween(row, 0.4, {Size = UDim2.new(1, 0, 0, rowHeight)}, quart, out)
+						utility.tween(row, 0.4, { Size = UDim2.new(1, 0, 0, rowHeight) }, quart, out)
 						task.delay(0.1, function()
 							if row.Parent and row:GetAttribute("leaving") ~= true then
 								fade(row, true, 0.4)
@@ -4474,12 +4737,12 @@ function library.new(config)
 							if match and not showing then
 								row:SetAttribute("filtered", nil)
 								row.Visible = true
-								utility.tween(row, 0.35, {Size = UDim2.new(1, 0, 0, rowHeight)}, quart, out)
+								utility.tween(row, 0.35, { Size = UDim2.new(1, 0, 0, rowHeight) }, quart, out)
 								fade(row, true, 0.35)
 							elseif not match and showing then
 								row:SetAttribute("filtered", true)
 								fade(row, false, 0.15)
-								utility.tween(row, 0.3, {Size = UDim2.new(1, 0, 0, 0)}, quart, out)
+								utility.tween(row, 0.3, { Size = UDim2.new(1, 0, 0, 0) }, quart, out)
 								task.delay(0.3, function()
 									if row:GetAttribute("filtered") then
 										row.Visible = false
@@ -4507,7 +4770,7 @@ function library.new(config)
 						if not live[key] and row:GetAttribute("leaving") ~= true then
 							row:SetAttribute("leaving", true)
 							fade(row, false, 0.2)
-							utility.tween(row, 0.35, {Size = UDim2.new(1, 0, 0, 0)}, quart, out)
+							utility.tween(row, 0.35, { Size = UDim2.new(1, 0, 0, 0) }, quart, out)
 							task.delay(0.35, function()
 								if rows[key] == row then
 									rows[key] = nil
@@ -4523,7 +4786,9 @@ function library.new(config)
 								selectedKey = ""
 								changed = true
 							end
-							if changed then fire() end
+							if changed then
+								fire()
+							end
 						end
 					end
 					order()
@@ -4538,7 +4803,9 @@ function library.new(config)
 						if multi then
 							local list = {}
 							for _, key in keys() do
-								if picked[key] then table.insert(list, key) end
+								if picked[key] then
+									table.insert(list, key)
+								end
 							end
 							return toPlayers(list)
 						end
@@ -4556,29 +4823,37 @@ function library.new(config)
 						for _, row in rows do
 							paint(row, 0.4)
 						end
-						if not skip then fire() end
+						if not skip then
+							fire()
+						end
 					end,
 					refresh = function()
 						sync(true)
 					end,
 				}
 
-				table.insert(connections, players.PlayerAdded:Connect(function()
-					task.defer(function()
-						cachedKeys = nil
-						sync(true)
+				table.insert(
+					connections,
+					players.PlayerAdded:Connect(function()
+						task.defer(function()
+							cachedKeys = nil
+							sync(true)
+						end)
 					end)
-				end))
-				table.insert(connections, players.PlayerRemoving:Connect(function(leaving)
-					remember(leaving)
-					task.defer(function()
-						if leaving.Parent then
-							task.wait()
-						end
-						cachedKeys = nil
-						sync(true)
+				)
+				table.insert(
+					connections,
+					players.PlayerRemoving:Connect(function(leaving)
+						remember(leaving)
+						task.defer(function()
+							if leaving.Parent then
+								task.wait()
+							end
+							cachedKeys = nil
+							sync(true)
+						end)
 					end)
-				end))
+				)
 			else
 				local dropdownConfig = table.clone(config)
 				dropdownConfig.options = keys()
@@ -4603,7 +4878,9 @@ function library.new(config)
 								lost = true
 							end
 						end
-						if lost then dropdown:set(stillHere) end
+						if lost then
+							dropdown:set(stillHere)
+						end
 					elseif current and current ~= "" and not playerOf(current) then
 						dropdown:set("")
 					end
@@ -4618,22 +4895,28 @@ function library.new(config)
 					end,
 					refresh = refresh,
 				}
-				table.insert(connections, players.PlayerAdded:Connect(function()
-					task.defer(function()
-						cachedKeys = nil
-						refresh()
+				table.insert(
+					connections,
+					players.PlayerAdded:Connect(function()
+						task.defer(function()
+							cachedKeys = nil
+							refresh()
+						end)
 					end)
-				end))
-				table.insert(connections, players.PlayerRemoving:Connect(function(leaving)
-					remember(leaving)
-					task.defer(function()
-						if leaving.Parent then
-							task.wait()
-						end
-						cachedKeys = nil
-						refresh()
+				)
+				table.insert(
+					connections,
+					players.PlayerRemoving:Connect(function(leaving)
+						remember(leaving)
+						task.defer(function()
+							if leaving.Parent then
+								task.wait()
+							end
+							cachedKeys = nil
+							refresh()
+						end)
 					end)
-				end))
+				)
 			end
 
 			for _, connection in connections do
@@ -4642,7 +4925,6 @@ function library.new(config)
 
 			return object
 		end
-
 
 		--------------------------------------
 		-- dropdown --------------------------
@@ -4658,7 +4940,6 @@ function library.new(config)
 
 			local selected = ""
 			local expanded = false
-			local scrollUnlockToken = 0
 			local multi = config.multi == true
 			local searchable = config.search == true
 			local picked = {}
@@ -4689,22 +4970,25 @@ function library.new(config)
 					BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 					Size = UDim2.new(0, 190, 1, -15),
 					ClipsDescendants = true,
-
 				}, {
 					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
+						Active = true,
 						BackgroundTransparency = 1,
 						Name = "list",
-						CanvasSize = UDim2.new(),
-						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-						ScrollingDirection = Enum.ScrollingDirection.Y,
-						ScrollBarThickness = 0,
-						ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90),
 						Position = UDim2.new(0, 5, 0, 50),
 						Visible = true,
 						ZIndex = 1,
 						BackgroundColor3 = Color3.fromRGB(25, 25, 25),
 						Size = UDim2.new(1, 50, 0, 50),
+						CanvasSize = UDim2.new(0, 0, 0, 0),
+						AutomaticCanvasSize = Enum.AutomaticSize.None,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollingEnabled = false,
+						ScrollBarThickness = 4,
+						ScrollBarImageTransparency = 1,
+						ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+						ClipsDescendants = true,
 					}, {
 						utility.create("UICorner", {
 							Name = "UICorner",
@@ -4723,7 +5007,6 @@ function library.new(config)
 							PaddingLeft = UDim.new(0, 0),
 							PaddingRight = UDim.new(0, 0),
 						}),
-
 					}),
 					utility.create("ImageLabel", {
 						Visible = true,
@@ -4782,18 +5065,18 @@ function library.new(config)
 							ZIndex = 5,
 							BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 							Size = UDim2.new(1, 0, 0, 1),
-						})
+						}),
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 
 				utility.create("TextLabel", {
@@ -4816,13 +5099,14 @@ function library.new(config)
 				utility.create("UICorner", {
 					Name = "UICorner",
 					CornerRadius = UDim.new(0, 5),
-				})
+				}),
 			})
 
 			local optionsFrame = dropdownFrame.options
 			optionsFrame.Active = true
-			local startOverlaySync, stopOverlaySync = utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
-			local listFrame = optionsFrame.list 
+			local listFrame = optionsFrame.list
+			local parentScroll = dropdownFrame:FindFirstAncestorWhichIsA("ScrollingFrame")
+			local parentScrollEnabled = parentScroll and parentScroll.ScrollingEnabled
 
 			local titleLabel = dropdownFrame.title
 			titleLabel.Text = title
@@ -4863,8 +5147,17 @@ function library.new(config)
 					ZIndex = 14,
 					Parent = optionsFrame.list,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = Color3.fromRGB(25, 25, 25),
+							Thickness = 1,
+							Transparency = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+						}
+					),
 					utility.create("ImageLabel", {
 						Name = "icon",
 						BackgroundTransparency = 1,
@@ -4889,7 +5182,11 @@ function library.new(config)
 						TextSize = 13,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						ClearTextOnFocus = false,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Regular,
+							Enum.FontStyle.Normal
+						),
 						ZIndex = 15,
 					}),
 				})
@@ -4917,9 +5214,12 @@ function library.new(config)
 
 			local suppressToggle = false
 			if searchBox then
-				for _, target in {searchBox.Parent, searchBox} do
+				for _, target in { searchBox.Parent, searchBox } do
 					target.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+						if
+							input.UserInputType == Enum.UserInputType.MouseButton1
+							or input.UserInputType == Enum.UserInputType.Touch
+						then
 							suppressToggle = true
 						end
 					end)
@@ -4952,6 +5252,8 @@ function library.new(config)
 
 			local optionButtons = {}
 			local animToken = 0
+			local scrollToken = 0
+			local visibleOptionCount = 0
 			local valueToken = 0
 			local quint = Enum.EasingStyle.Quart
 			local sine = Enum.EasingStyle.Quart
@@ -4976,16 +5278,24 @@ function library.new(config)
 
 			local function paintOption(button, time)
 				time = time or 0.35
-				utility.tween(button.label, time, {Position = UDim2.new(0, optionLabelX(button), 0, 9)}, quint, out)
-				utility.tween(button.bar, time, {Size = UDim2.new(0, 2, 0, button:GetAttribute("selected") and 12 or 0)}, quint, out)
+				utility.tween(button.label, time, { Position = UDim2.new(0, optionLabelX(button), 0, 9) }, quint, out)
+				utility.tween(
+					button.bar,
+					time,
+					{ Size = UDim2.new(0, 2, 0, button:GetAttribute("selected") and 12 or 0) },
+					quint,
+					out
+				)
 			end
 
 			local function setShadow(button, value, time)
 				local shadow = button:FindFirstChild("UIShadow")
-				if not shadow then return end
+				if not shadow then
+					return
+				end
 				pcall(function()
 					if time then
-						utility.tween(shadow, time, {Transparency = value}, sine, out)
+						utility.tween(shadow, time, { Transparency = value }, sine, out)
 					else
 						shadow.Transparency = value
 					end
@@ -4995,12 +5305,20 @@ function library.new(config)
 			local function setValue(text)
 				valueToken += 1
 				local token = valueToken
-				utility.tween(valueLabel, 0.15, {TextTransparency = 1, Position = valueBase - UDim2.fromOffset(0, 6)}, sine, Enum.EasingDirection.In)
+				utility.tween(
+					valueLabel,
+					0.15,
+					{ TextTransparency = 1, Position = valueBase - UDim2.fromOffset(0, 6) },
+					sine,
+					Enum.EasingDirection.In
+				)
 				task.delay(0.12, function()
-					if token ~= valueToken then return end
+					if token ~= valueToken then
+						return
+					end
 					valueLabel.Text = text
 					valueLabel.Position = valueBase + UDim2.fromOffset(0, 6)
-					utility.tween(valueLabel, 0.4, {TextTransparency = 0, Position = valueBase}, quint, out)
+					utility.tween(valueLabel, 0.4, { TextTransparency = 0, Position = valueBase }, quint, out)
 				end)
 			end
 
@@ -5014,15 +5332,29 @@ function library.new(config)
 			end
 
 			local function fadeSearch(visible, staggered, token)
-				if not searchBox then return end
+				if not searchBox then
+					return
+				end
 				local holder = searchBox.Parent
 				local function apply(time)
 					local goal = visible and 0 or 1
-					utility.tween(holder, time, {BackgroundTransparency = goal}, sine, out)
-					utility.tween(holder.UIStroke, time, {Transparency = goal}, sine, out)
-					utility.tween(holder.icon, time, {ImageTransparency = goal, Position = UDim2.new(0, visible and 9 or 3, 0.5, 0)}, quint, out)
-					utility.tween(searchBox, time, {TextTransparency = goal, Position = UDim2.fromOffset(visible and 28 or 22, 0)}, quint, out)
-					utility.tween(searchDivider.line, time, {BackgroundTransparency = goal}, sine, out)
+					utility.tween(holder, time, { BackgroundTransparency = goal }, sine, out)
+					utility.tween(holder.UIStroke, time, { Transparency = goal }, sine, out)
+					utility.tween(
+						holder.icon,
+						time,
+						{ ImageTransparency = goal, Position = UDim2.new(0, visible and 9 or 3, 0.5, 0) },
+						quint,
+						out
+					)
+					utility.tween(
+						searchBox,
+						time,
+						{ TextTransparency = goal, Position = UDim2.fromOffset(visible and 28 or 22, 0) },
+						quint,
+						out
+					)
+					utility.tween(searchDivider.line, time, { BackgroundTransparency = goal }, sine, out)
 				end
 				if visible and staggered then
 					holder.BackgroundTransparency = 1
@@ -5033,7 +5365,9 @@ function library.new(config)
 					searchBox.Position = UDim2.fromOffset(22, 0)
 					searchDivider.line.BackgroundTransparency = 1
 					task.delay(0.08, function()
-						if token ~= animToken then return end
+						if token ~= animToken then
+							return
+						end
 						apply(0.4)
 					end)
 				else
@@ -5041,78 +5375,97 @@ function library.new(config)
 				end
 			end
 
-			local function setOptionsVisible(visible, staggered)
+			local function setOptionsVisible(visible, staggered, visibleHeight)
 				animToken += 1
 				local token = animToken
 				fadeSearch(visible, staggered, token)
 				local searchOffset = searchBox and 0.05 or 0
-				for index, button in optionButtons do
+				local visibleIndex = 0
+				local viewportTop = listFrame.AbsolutePosition.Y
+				local viewportBottom = viewportTop + (visibleHeight or listFrame.AbsoluteSize.Y)
+				for _, button in optionButtons do
 					local function apply(time)
 						local goal = visible and 0 or 1
-						utility.tween(button, time, {BackgroundTransparency = goal}, sine, out)
-						utility.tween(button.UIStroke, time, {Transparency = goal}, sine, out)
-						utility.tween(button.bar, time, {BackgroundTransparency = goal}, sine, out)
+						utility.tween(button, time, { BackgroundTransparency = goal }, sine, out)
+						utility.tween(button.UIStroke, time, { Transparency = goal }, sine, out)
+						utility.tween(button.bar, time, { BackgroundTransparency = goal }, sine, out)
 						utility.tween(button.label, time, {
 							TextTransparency = goal,
 							Position = UDim2.new(0, optionLabelX(button) - (visible and 0 or 6), 0, 9),
 						}, quint, out)
 						setShadow(button, visible and 0.65 or 1, time)
 					end
-					if visible and staggered then
+					local buttonTop = button.AbsolutePosition.Y
+					local buttonBottom = buttonTop + button.AbsoluteSize.Y
+					local inInitialViewport = button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom
+					if visible and staggered and inInitialViewport then
+						visibleIndex += 1
 						hideOptionInstantly(button)
-						task.delay(0.08 + searchOffset + (index - 1) * 0.05, function()
-							if token ~= animToken then return end
+						task.delay(0.08 + searchOffset + (visibleIndex - 1) * 0.05, function()
+							if token ~= animToken then
+								return
+							end
 							apply(0.4)
 						end)
 					else
-						apply(visible and 0.3 or 0.15)
+						apply(visible and 0 or 0.15)
 					end
 				end
 			end
 
 			local update
+			local toggleExpand
 
 			local function closeAfterPick()
 				task.delay(0.12, function()
 					if expanded then
-						expanded = false
-						if library.popupOwner == dropdownFrame then
-							library.popupOwner = nil
-							library.popupFrame = nil
-							library.closePopup = nil
-						end
-						if stopOverlaySync then stopOverlaySync() end
-						update(true)
+						toggleExpand()
 					end
 				end)
 			end
 
 			update = function(animate)
 				local listHeight = listFrame.UIListLayout.AbsoluteContentSize.Y + 10
-				local totalHeight = listHeight - (description and 0 or -10)
+				local viewportHeight = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 600
+				local availableHeight = math.max(60, viewportHeight - listFrame.AbsolutePosition.Y - 12)
+				local visibleHeight = expanded and math.min(listHeight, availableHeight) or 0
+				local totalHeight = visibleHeight - (description and 0 or -10)
+
+				listFrame.CanvasSize = UDim2.new(0, 0, 0, listHeight)
+				visibleOptionCount = 0
+				if expanded then
+					local viewportTop = listFrame.AbsolutePosition.Y
+					local viewportBottom = viewportTop + visibleHeight
+					for _, button in optionButtons do
+						local buttonTop = button.AbsolutePosition.Y
+						local buttonBottom = buttonTop + button.AbsoluteSize.Y
+						if button.Visible and buttonBottom > viewportTop and buttonTop < viewportBottom then
+							visibleOptionCount += 1
+						end
+					end
+				end
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
-				local desiredHeight = (description and 54 or 44) + (expanded and totalHeight or -15)
-				optionsFrame:SetAttribute("desiredHeight", desiredHeight)
-				optionsFrame:SetAttribute("expanded", expanded)
 				utility.tween(optionsFrame, 0.5, {
-					Size = UDim2.new(0, stacked and (dropdownFrame.optionsAnchor and dropdownFrame.optionsAnchor.AbsoluteSize.X or optionsFrame.AbsoluteSize.X) or 190, 0, desiredHeight)
+					Size = stacked
+							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
 				utility.tween(listFrame, 0.5, {
-					Size = expanded and UDim2.new(1, -10, 0, math.max(0, desiredHeight - listFrame.Position.Y.Offset - 5)) or UDim2.new(1, -10, 0, 0)
+					Size = UDim2.new(1, -10, 0, visibleHeight),
 				}, quint, out)
 
 				utility.tween(chevron, 0.5, {
-					Rotation = expanded and -180 or 0
+					Rotation = expanded and -180 or 0,
 				}, quint, out)
 
 				utility.tween(optionsFrame.UIStroke, 0.3, {
-					Transparency = expanded and 0 or 1
+					Transparency = expanded and 0 or 1,
 				}, sine, out)
 
 				utility.tween(optionsFrame, 0.4, {
-					BackgroundColor3 = expanded and Color3.fromRGB(15, 15, 15) or Color3.fromRGB(20, 20, 20)
+					BackgroundColor3 = expanded and Color3.fromRGB(15, 15, 15) or Color3.fromRGB(20, 20, 20),
 				}, sine, out)
 
 				if expanded then
@@ -5129,7 +5482,7 @@ function library.new(config)
 				end
 
 				if animate then
-					setOptionsVisible(expanded, expanded)
+					setOptionsVisible(expanded, expanded, visibleHeight)
 				end
 
 				local function optionsChanged()
@@ -5144,7 +5497,9 @@ function library.new(config)
 					return false
 				end
 
-				if not optionsChanged() then return end
+				if not optionsChanged() then
+					return
+				end
 
 				for _, child in pairs(listFrame:GetChildren()) do
 					if child:IsA("Frame") and child.Name ~= "searchBox" and child.Name ~= "searchDivider" then
@@ -5181,7 +5536,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = accent,
+							BackgroundColor3 = library.theme.accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -5205,19 +5560,23 @@ function library.new(config)
 							TextSize = 14,
 							TextScaled = true,
 							TextXAlignment = Enum.TextXAlignment.Left,
-							FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+							FontFace = Font.new(
+								"rbxasset://fonts/families/Roboto.json",
+								Enum.FontWeight.Regular,
+								Enum.FontStyle.Normal
+							),
 							Size = UDim2.new(0, 145, 0, 12),
 						}),
 						utility.create("UIShadow", {
 							Offset = UDim2.new(0, 0, 0, 0),
-							Transparency = .65,
+							Transparency = 0.65,
 							Name = "UIShadow",
 							BlurRadius = UDim.new(0, 15),
 							Color = Color3.fromRGB(0, 0, 0),
 							ZIndex = 1,
 							Spread = UDim2.new(0, 0, 0, 0),
 							Enabled = true,
-						})
+						}),
 					})
 
 					button:SetAttribute("option", option)
@@ -5241,8 +5600,13 @@ function library.new(config)
 					end)
 
 					button.InputBegan:Connect(function(input)
-						if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-							if not expanded then return end
+						if
+							input.UserInputType == Enum.UserInputType.MouseButton1
+							or input.UserInputType == Enum.UserInputType.Touch
+						then
+							if not expanded then
+								return
+							end
 							suppressToggle = true
 							if multi then
 								picked[option] = not picked[option] or nil
@@ -5278,12 +5642,14 @@ function library.new(config)
 				hideOptionInstantly(button)
 				button.Size = UDim2.new(1, -10, 0, 0)
 				button.Visible = true
-				utility.tween(button, 0.35, {Size = fullOptionSize}, quint, out)
+				utility.tween(button, 0.35, { Size = fullOptionSize }, quint, out)
 				task.delay(delayTime, function()
-					if button:GetAttribute("filterToken") ~= token or not expanded then return end
-					utility.tween(button, 0.35, {BackgroundTransparency = 0}, sine, out)
-					utility.tween(button.UIStroke, 0.35, {Transparency = 0}, sine, out)
-					utility.tween(button.bar, 0.35, {BackgroundTransparency = 0}, sine, out)
+					if button:GetAttribute("filterToken") ~= token or not expanded then
+						return
+					end
+					utility.tween(button, 0.35, { BackgroundTransparency = 0 }, sine, out)
+					utility.tween(button.UIStroke, 0.35, { Transparency = 0 }, sine, out)
+					utility.tween(button.bar, 0.35, { BackgroundTransparency = 0 }, sine, out)
 					utility.tween(button.label, 0.4, {
 						TextTransparency = 0,
 						Position = UDim2.new(0, optionLabelX(button), 0, 9),
@@ -5294,24 +5660,28 @@ function library.new(config)
 
 			local function popOut(button)
 				local token = bump(button)
-				utility.tween(button, 0.15, {BackgroundTransparency = 1}, sine, out)
-				utility.tween(button.UIStroke, 0.15, {Transparency = 1}, sine, out)
-				utility.tween(button.bar, 0.15, {BackgroundTransparency = 1}, sine, out)
+				utility.tween(button, 0.15, { BackgroundTransparency = 1 }, sine, out)
+				utility.tween(button.UIStroke, 0.15, { Transparency = 1 }, sine, out)
+				utility.tween(button.bar, 0.15, { BackgroundTransparency = 1 }, sine, out)
 				utility.tween(button.label, 0.2, {
 					TextTransparency = 1,
 					Position = UDim2.new(0, optionLabelX(button) - 6, 0, 9),
 				}, quint, out)
 				setShadow(button, 1, 0.15)
-				utility.tween(button, 0.3, {Size = UDim2.new(1, -10, 0, 0)}, quint, out)
+				utility.tween(button, 0.3, { Size = UDim2.new(1, -10, 0, 0) }, quint, out)
 				task.delay(0.3, function()
-					if button:GetAttribute("filterToken") ~= token then return end
+					if button:GetAttribute("filterToken") ~= token then
+						return
+					end
 					button.Visible = false
 					button.Size = fullOptionSize
 				end)
 			end
 
 			local function filter()
-				if not searchBox then return end
+				if not searchBox then
+					return
+				end
 				local query = string.lower(searchBox.Text)
 				local shown = 0
 				for _, button in optionButtons do
@@ -5338,35 +5708,54 @@ function library.new(config)
 				searchBox:GetPropertyChangedSignal("Text"):Connect(filter)
 			end
 
-			local function toggleExpand()
+			toggleExpand = function()
 				expanded = not expanded
-				scrollUnlockToken += 1
-				local currentScrollUnlockToken = scrollUnlockToken
-				listFrame.ScrollingEnabled = false
+				scrollToken += 1
+				local currentScrollToken = scrollToken
 				if expanded then
-					task.delay(0.5, function()
-						if expanded and currentScrollUnlockToken == scrollUnlockToken and listFrame.Parent then
-							listFrame.ScrollingEnabled = true
-						end
-					end)
+					listFrame.ScrollingEnabled = false
+					listFrame.ScrollBarImageTransparency = 1
+					listFrame.CanvasPosition = Vector2.zero
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
+					if parentScroll then
+						parentScroll.ScrollingEnabled = false
+					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					if startOverlaySync then startOverlaySync() end
+					utility.openRoom(optionsFrame)
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
 						end
 					end
-				elseif library.popupOwner == dropdownFrame then
-					library.popupOwner = nil
-					library.popupFrame = nil
-					if stopOverlaySync then stopOverlaySync() end
-					library.closePopup = nil
+				else
+					listFrame.ScrollingEnabled = false
+					listFrame.ScrollBarImageTransparency = 1
+					if parentScroll then
+						parentScroll.ScrollingEnabled = parentScrollEnabled
+					end
+					if library.popupOwner == dropdownFrame then
+						library.popupOwner = nil
+						library.popupFrame = nil
+						utility.closeRoom()
+						library.closePopup = nil
+					end
 				end
 				update(true)
+				if expanded then
+					local searchOffset = searchBox and 0.05 or 0
+					local animationDuration = math.max(0.5, 0.48, 0.08 + searchOffset + math.max(0, visibleOptionCount - 1) * 0.05 + 0.4)
+					task.delay(animationDuration, function()
+						if expanded and scrollToken == currentScrollToken and listFrame.Parent then
+							listFrame.ScrollingEnabled = true
+							if listFrame.CanvasSize.Y.Offset > listFrame.AbsoluteSize.Y + 1 then
+								listFrame.ScrollBarImageTransparency = 0
+							end
+						end
+					end)
+				end
 				if searchBox then
 					if expanded then
 						task.delay(0.15, function()
@@ -5385,7 +5774,7 @@ function library.new(config)
 				end
 			end
 
-			local conn1,conn2
+			local conn1, conn2
 
 			conn1 = listFrame.UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 				if expanded then
@@ -5396,8 +5785,13 @@ function library.new(config)
 			table.insert(library.connections, conn1)
 
 			conn2 = optionsFrame.InputBegan:Connect(function(input)
-				if not utility.isTop(optionsFrame, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				if not utility.isTop(optionsFrame, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
 					task.defer(function()
 						if suppressToggle then
 							suppressToggle = false
@@ -5406,7 +5800,7 @@ function library.new(config)
 						toggleExpand()
 					end)
 				end
-			end)		
+			end)
 
 			table.insert(library.connections, conn2)
 
@@ -5428,7 +5822,7 @@ function library.new(config)
 				set = function(_, value, skipCallback)
 					if multi then
 						table.clear(picked)
-						for _, option in (type(value) == "table" and value or {value}) do
+						for _, option in (type(value) == "table" and value or { value }) do
 							picked[option] = true
 						end
 						for _, button in optionButtons do
@@ -5436,7 +5830,9 @@ function library.new(config)
 							paintOption(button, 0.4)
 						end
 						setValue(pickedText())
-						if not skipCallback then callback(getPicked()) end
+						if not skipCallback then
+							callback(getPicked())
+						end
 					else
 						selected = value
 						for _, button in optionButtons do
@@ -5444,12 +5840,13 @@ function library.new(config)
 							paintOption(button, 0.4)
 						end
 						setValue(value)
-						if not skipCallback then callback(selected) end
+						if not skipCallback then
+							callback(selected)
+						end
 					end
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- toggle ----------------------------
@@ -5473,15 +5870,13 @@ function library.new(config)
 				Size = UDim2.new(1, 0, 0, (description and 54 or 44)),
 				BackgroundColor3 = Color3.fromRGB(15, 15, 15),
 			}, {
-				utility.create("TextButton", {
+				utility.create("Frame", {
 					Name = "toggleBg",
 
 					Position = UDim2.new(1, -51, 0.5, -12),
 					Size = UDim2.new(0, 44, 0, 24),
 
 					BackgroundColor3 = enabled and library.theme.accent or Color3.fromRGB(25, 25, 25),
-					Text = "",
-					AutoButtonColor = false,
 				}, {
 					utility.create("Frame", {
 						Name = "knob",
@@ -5490,30 +5885,31 @@ function library.new(config)
 						Position = enabled and UDim2.new(0.7, 0, 0.5, 0) or UDim2.new(0.3, 0, 0.5, 0),
 						Size = UDim2.new(0, 18, 0, 18),
 
-						BackgroundColor3 = enabled and utility.knob(library.theme.accent) or Color3.fromRGB(255, 255, 255),
+						BackgroundColor3 = enabled and utility.knob(library.theme.accent)
+							or Color3.fromRGB(255, 255, 255),
 					}, {
 						utility.create("UICorner", {
-							CornerRadius = UDim.new(1, 0)
-						})
+							CornerRadius = UDim.new(1, 0),
+						}),
 					}),
 
 					utility.create("UICorner", {
-						CornerRadius = UDim.new(1, 0)
+						CornerRadius = UDim.new(1, 0),
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 				utility.create("UICorner", {
-					CornerRadius = UDim.new(0, 5)
-				})
+					CornerRadius = UDim.new(0, 5),
+				}),
 			})
 
 			local toggleBg = toggleFrame.toggleBg
@@ -5564,7 +5960,7 @@ function library.new(config)
 				}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
 				utility.tween(toggleBg, 0.3, {
-					BackgroundColor3 = enabled and library.theme.accent or Color3.fromRGB(25, 25, 25)
+					BackgroundColor3 = enabled and library.theme.accent or Color3.fromRGB(25, 25, 25),
 				})
 
 				if not skip then
@@ -5572,8 +5968,16 @@ function library.new(config)
 				end
 			end
 
-			toggleBg.Activated:Connect(function()
-				update(not enabled)
+			toggleBg.InputBegan:Connect(function(input)
+				if not utility.isTop(toggleBg, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
+					update(not enabled)
+				end
 			end)
 
 			update(enabled, true)
@@ -5588,10 +5992,9 @@ function library.new(config)
 				end,
 				toggle = function(skip)
 					update(not enabled, skip)
-				end
+				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- slider ----------------------------
@@ -5611,9 +6014,15 @@ function library.new(config)
 			if type(config.marks) == "table" then
 				for label, markValue in config.marks do
 					if type(markValue) == "table" then
-						table.insert(marks, {label = tostring(markValue.label or markValue[2]), value = markValue.value or markValue[1]})
+						table.insert(
+							marks,
+							{
+								label = tostring(markValue.label or markValue[2]),
+								value = markValue.value or markValue[1],
+							}
+						)
 					else
-						table.insert(marks, {label = tostring(label), value = markValue})
+						table.insert(marks, { label = tostring(label), value = markValue })
 					end
 				end
 				table.sort(marks, function(a, b)
@@ -5665,8 +6074,8 @@ function library.new(config)
 						ZIndex = 10,
 					}, {
 						utility.create("UICorner", {
-							CornerRadius = UDim.new(1, 0)
-						})
+							CornerRadius = UDim.new(1, 0),
+						}),
 					}),
 					utility.create("Frame", {
 						Name = "knob",
@@ -5680,26 +6089,26 @@ function library.new(config)
 						ZIndex = 10,
 					}, {
 						utility.create("UICorner", {
-							CornerRadius = UDim.new(1, 0)
-						})
+							CornerRadius = UDim.new(1, 0),
+						}),
 					}),
 					utility.create("UICorner", {
-						CornerRadius = UDim.new(1, 0)
+						CornerRadius = UDim.new(1, 0),
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 				utility.create("UICorner", {
-					CornerRadius = UDim.new(0, 5)
-				})
+					CornerRadius = UDim.new(0, 5),
+				}),
 			})
 
 			local sliderBg = sliderFrame.sliderBg
@@ -5722,7 +6131,7 @@ function library.new(config)
 
 				FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium),
 
-				Parent = sliderFrame
+				Parent = sliderFrame,
 			})
 
 			local displayLabel = utility.create("TextLabel", {
@@ -5758,7 +6167,6 @@ function library.new(config)
 					TextScaled = true,
 
 					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular),
-
 				})
 			end
 
@@ -5777,12 +6185,24 @@ function library.new(config)
 			local update
 			local editing
 			displayLabel.InputBegan:Connect(function(input)
-				if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-				if editing then return end
+				if
+					input.UserInputType ~= Enum.UserInputType.MouseButton1
+					and input.UserInputType ~= Enum.UserInputType.Touch
+				then
+					return
+				end
+				if editing then
+					return
+				end
 				local spot = displayLabel.Position
 				editing = utility.editBox({
 					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(spot.X.Scale, spot.X.Offset + displayLabel.Size.X.Offset + 4, spot.Y.Scale, spot.Y.Offset + displayLabel.Size.Y.Offset / 2),
+					Position = UDim2.new(
+						spot.X.Scale,
+						spot.X.Offset + displayLabel.Size.X.Offset + 4,
+						spot.Y.Scale,
+						spot.Y.Offset + displayLabel.Size.Y.Offset / 2
+					),
 					width = math.max(28, displayLabel.TextBounds.X + 16),
 					Text = format(value),
 					align = Enum.TextXAlignment.Right,
@@ -5826,7 +6246,9 @@ function library.new(config)
 					Text = mark.label,
 					TextColor3 = Color3.fromRGB(100, 100, 100),
 					TextSize = 11,
-					TextXAlignment = anchorX == 0 and Enum.TextXAlignment.Left or anchorX == 1 and Enum.TextXAlignment.Right or Enum.TextXAlignment.Center,
+					TextXAlignment = anchorX == 0 and Enum.TextXAlignment.Left
+						or anchorX == 1 and Enum.TextXAlignment.Right
+						or Enum.TextXAlignment.Center,
 					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular),
 					ZIndex = 10,
 					Parent = sliderBg,
@@ -5834,7 +6256,7 @@ function library.new(config)
 				label.MouseButton1Click:Connect(function()
 					update(mark.value)
 				end)
-				table.insert(markLabels, {label = label, value = mark.value})
+				table.insert(markLabels, { label = label, value = mark.value })
 			end
 
 			update = function(newValue, skip)
@@ -5845,17 +6267,23 @@ function library.new(config)
 				local percent = (value - min) / (max - min)
 
 				utility.tween(knob, 0.2, {
-					Position = UDim2.new(percent, 0, 0.5, 0)
+					Position = UDim2.new(percent, 0, 0.5, 0),
 				}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
 				utility.tween(fill, 0.2, {
-					Size = UDim2.new(percent, 0, 1, 0)
+					Size = UDim2.new(percent, 0, 1, 0),
 				}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
-				utility.tween(shown, 0.35, {Value = value}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(shown, 0.35, { Value = value }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 				for _, entry in markLabels do
 					local active = math.abs(entry.value - value) < 1e-6
-					utility.tween(entry.label, 0.25, {TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(100, 100, 100)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+					utility.tween(
+						entry.label,
+						0.25,
+						{ TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(100, 100, 100) },
+						Enum.EasingStyle.Quart,
+						Enum.EasingDirection.Out
+					)
 				end
 
 				if not skip then
@@ -5878,8 +6306,13 @@ function library.new(config)
 			end
 
 			sliderBg.InputBegan:Connect(function(input)
-				if not utility.isTop(sliderBg, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				if not utility.isTop(sliderBg, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
 					dragging = true
 					updateFromInput(input.Position.X)
 					utility.capture(function(moved)
@@ -5902,7 +6335,6 @@ function library.new(config)
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- range slider ----------------------
@@ -5927,7 +6359,7 @@ function library.new(config)
 					decimals = #text - dot
 				end
 			end
-			local default = type(config.default) == "table" and config.default or {min, max}
+			local default = type(config.default) == "table" and config.default or { min, max }
 			local low = math.clamp(default[1] or min, min, max)
 			local high = math.clamp(default[2] or max, low, max)
 
@@ -5938,7 +6370,7 @@ function library.new(config)
 				BackgroundColor3 = Color3.fromRGB(15, 15, 15),
 				ZIndex = 10,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 			})
 
 			local track = utility.create("Frame", {
@@ -5949,7 +6381,7 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = rangeFrame,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 				utility.create("UIShadow", {
 					Name = "UIShadow",
 					Offset = UDim2.new(0, 0, 0, 0),
@@ -5969,7 +6401,7 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = track,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			})
 
 			local function makeKnob(name)
@@ -5982,7 +6414,7 @@ function library.new(config)
 					ZIndex = 11,
 					Parent = track,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 				})
 			end
 			local lowKnob = makeKnob("lowKnob")
@@ -6062,14 +6494,26 @@ function library.new(config)
 			local function place(time)
 				local lowPercent = (low - min) / (max - min)
 				local highPercent = (high - min) / (max - min)
-				utility.tween(lowKnob, time, {Position = UDim2.new(lowPercent, 0, 0.5, 0)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-				utility.tween(highKnob, time, {Position = UDim2.new(highPercent, 0, 0.5, 0)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(
+					lowKnob,
+					time,
+					{ Position = UDim2.new(lowPercent, 0, 0.5, 0) },
+					Enum.EasingStyle.Quart,
+					Enum.EasingDirection.Out
+				)
+				utility.tween(
+					highKnob,
+					time,
+					{ Position = UDim2.new(highPercent, 0, 0.5, 0) },
+					Enum.EasingStyle.Quart,
+					Enum.EasingDirection.Out
+				)
 				utility.tween(fill, time, {
 					Position = UDim2.new(lowPercent, 0, 0, 0),
 					Size = UDim2.new(highPercent - lowPercent, 0, 1, 0),
 				}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-				utility.tween(shownLow, 0.35, {Value = low}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-				utility.tween(shownHigh, 0.35, {Value = high}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(shownLow, 0.35, { Value = low }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(shownHigh, 0.35, { Value = high }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 			end
 
 			local function update(newLow, newHigh, skip)
@@ -6106,8 +6550,15 @@ function library.new(config)
 
 			local editing
 			displayLabel.InputBegan:Connect(function(input)
-				if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-				if editing then return end
+				if
+					input.UserInputType ~= Enum.UserInputType.MouseButton1
+					and input.UserInputType ~= Enum.UserInputType.Touch
+				then
+					return
+				end
+				if editing then
+					return
+				end
 				local shownText = displayLabel.Text
 				local cut = string.find(shownText, "  –", 1, true)
 				local full = widthOf(shownText)
@@ -6115,18 +6566,27 @@ function library.new(config)
 				if cut and full > 0 then
 					local lowWidth = widthOf(string.sub(shownText, 1, cut + #"  –" - 1))
 					local scale = displayLabel.TextBounds.X / full
-					local textStart = displayLabel.AbsolutePosition.X + displayLabel.AbsoluteSize.X - displayLabel.TextBounds.X
+					local textStart = displayLabel.AbsolutePosition.X
+						+ displayLabel.AbsoluteSize.X
+						- displayLabel.TextBounds.X
 					if input.Position.X < textStart + lowWidth * scale then
 						side = "low"
 					end
 				end
-				if editing then return end
+				if editing then
+					return
+				end
 
 				local spot = displayLabel.Position
 				editing = utility.create("Frame", {
 					Name = "edit",
 					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(spot.X.Scale, spot.X.Offset + 4, spot.Y.Scale, spot.Y.Offset + displayLabel.Size.Y.Offset / 2),
+					Position = UDim2.new(
+						spot.X.Scale,
+						spot.X.Offset + 4,
+						spot.Y.Scale,
+						spot.Y.Offset + displayLabel.Size.Y.Offset / 2
+					),
 					AutomaticSize = Enum.AutomaticSize.X,
 					Size = UDim2.fromOffset(0, 20),
 					BackgroundTransparency = 1,
@@ -6157,17 +6617,19 @@ function library.new(config)
 				end
 				local field
 				if side == "low" then
-					field = utility.editBox({Name = "low", Text = format(low), LayoutOrder = 1, Parent = editing})
+					field = utility.editBox({ Name = "low", Text = format(low), LayoutOrder = 1, Parent = editing })
 					plain("high", format(high) .. display, 3)
 				else
 					plain("low", format(low) .. display, 1)
-					field = utility.editBox({Name = "high", Text = format(high), LayoutOrder = 3, Parent = editing})
+					field = utility.editBox({ Name = "high", Text = format(high), LayoutOrder = 3, Parent = editing })
 				end
 				plain("dash", "–", 2)
 				displayLabel.Visible = false
 
 				field.FocusLost:Connect(function()
-					if not editing then return end
+					if not editing then
+						return
+					end
 					local typed = tonumber((string.gsub(field.Text, "[^%d%.%-]", "")))
 					utility.dismissEdit(editing, displayLabel)
 					editing = nil
@@ -6185,8 +6647,16 @@ function library.new(config)
 
 			local held
 			local function grow(knob, big)
-				if not knob then return end
-				utility.tween(knob, 0.25, {Size = big and UDim2.fromOffset(18, 18) or UDim2.fromOffset(16, 16)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				if not knob then
+					return
+				end
+				utility.tween(
+					knob,
+					0.25,
+					{ Size = big and UDim2.fromOffset(18, 18) or UDim2.fromOffset(16, 16) },
+					Enum.EasingStyle.Quart,
+					Enum.EasingDirection.Out
+				)
 			end
 
 			local function valueAt(x)
@@ -6204,8 +6674,15 @@ function library.new(config)
 			end
 
 			track.InputBegan:Connect(function(input)
-				if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-				if not utility.isTop(track, input.Position.X, input.Position.Y) then return end
+				if
+					input.UserInputType ~= Enum.UserInputType.MouseButton1
+					and input.UserInputType ~= Enum.UserInputType.Touch
+				then
+					return
+				end
+				if not utility.isTop(track, input.Position.X, input.Position.Y) then
+					return
+				end
 				local raw = valueAt(input.Position.X)
 				local lowDistance = math.abs(raw - low)
 				local highDistance = math.abs(raw - high)
@@ -6237,7 +6714,6 @@ function library.new(config)
 			}
 		end
 
-
 		--------------------------------------
 		-- custom ----------------------------
 		--------------------------------------
@@ -6258,7 +6734,6 @@ function library.new(config)
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- label -----------------------------
@@ -6288,8 +6763,12 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
-				})
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
+				}),
 			})
 
 			local label = labelFrame.label
@@ -6300,10 +6779,9 @@ function library.new(config)
 					text = newText
 					label.Text = newText
 					labelFrame.Name = newText
-				end
+				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- paragraph -------------------------
@@ -6343,7 +6821,11 @@ function library.new(config)
 					TextWrapped = true,
 					LineHeight = 1.1,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 				}),
 				utility.create("TextLabel", {
 					Name = "title",
@@ -6358,9 +6840,12 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
-
-				})
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
+				}),
 			})
 
 			local titleLabel = paragraphFrame.title
@@ -6378,10 +6863,9 @@ function library.new(config)
 						bodyLabel.Text = newText
 						bodyLabel.Text = newText
 					end
-				end
+				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- button ----------------------------
@@ -6426,7 +6910,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 				}),
 				utility.create("TextLabel", {
 					Name = "display",
@@ -6447,12 +6935,16 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 				}),
 				utility.create("UICorner", {
 					Name = "UICorner",
 					CornerRadius = UDim.new(0, 5),
-				})
+				}),
 			})
 
 			if description then
@@ -6475,14 +6967,22 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 				})
 			end
 
 			buttonFrame.InputBegan:Connect(function(input)
-				if not utility.isTop(buttonFrame, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1
-					or input.UserInputType == Enum.UserInputType.Touch then
+				if not utility.isTop(buttonFrame, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
 					callback()
 				end
 			end)
@@ -6494,7 +6994,6 @@ function library.new(config)
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- hold button -----------------------
@@ -6508,7 +7007,7 @@ function library.new(config)
 			local duration = config.duration or 1
 			local hint = config.text or "hold"
 			local accent = library.theme.accent
-			local ink = utility.contrast(accent)
+			local ink = utility.contrast(library.theme.accent)
 			local quart = Enum.EasingStyle.Quart
 			local out = Enum.EasingDirection.Out
 
@@ -6519,24 +7018,24 @@ function library.new(config)
 				BackgroundColor3 = Color3.fromRGB(15, 15, 15),
 				ZIndex = 10,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 			})
 
 			local fill = utility.create("Frame", {
 				Name = "fill",
 				Size = UDim2.new(0, 0, 1, 0),
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				ZIndex = 12,
 				Parent = frame,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 			})
 
 			local glow = utility.create("UIShadow", {
 				Name = "glow",
-				Color = accent,
+				Color = library.theme.accent,
 				Transparency = 1,
 				BlurRadius = UDim.new(0, 18),
 				Spread = UDim2.new(0, 0, 0, 0),
@@ -6558,9 +7057,9 @@ function library.new(config)
 				end)
 				glow.Transparency = 0.15
 				glow.Spread = UDim2.new(0, 2, 0, 2)
-				utility.tween(glow, 0.25, {Spread = UDim2.new(0, 10, 0, 10)}, quart, out)
+				utility.tween(glow, 0.25, { Spread = UDim2.new(0, 10, 0, 10) }, quart, out)
 				task.delay(0.15, function()
-					utility.tween(glow, 0.9, {Transparency = 1, Spread = UDim2.new(0, 14, 0, 14)}, quart, out)
+					utility.tween(glow, 0.9, { Transparency = 1, Spread = UDim2.new(0, 14, 0, 14) }, quart, out)
 				end)
 			end
 
@@ -6593,7 +7092,7 @@ function library.new(config)
 				top.ZIndex = 13
 				top.Parent = overlay
 				local upper = utility.create("TextLabel", top)
-				pairs_[name] = {bottom, upper}
+				pairs_[name] = { bottom, upper }
 				return bottom, upper
 			end
 
@@ -6648,11 +7147,15 @@ function library.new(config)
 			end
 
 			local function release()
-				if not holding then return end
+				if not holding then
+					return
+				end
 				holding = false
-				if finished then return end
+				if finished then
+					return
+				end
 				stop()
-				tween = tweenService:Create(progress, TweenInfo.new(0.4, quart, out), {Value = 0})
+				tween = tweenService:Create(progress, TweenInfo.new(0.4, quart, out), { Value = 0 })
 				tween:Play()
 			end
 
@@ -6664,7 +7167,7 @@ function library.new(config)
 				flash()
 				task.spawn(callback)
 				task.delay(0.7, function()
-					tween = tweenService:Create(progress, TweenInfo.new(0.5, quart, out), {Value = 0})
+					tween = tweenService:Create(progress, TweenInfo.new(0.5, quart, out), { Value = 0 })
 					tween:Play()
 					task.delay(0.5, function()
 						setDisplay(hint)
@@ -6683,12 +7186,23 @@ function library.new(config)
 			fill.Visible = false
 
 			frame.InputBegan:Connect(function(input)
-				if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-				if finished or holding or not utility.isTop(frame, input.Position.X, input.Position.Y) then return end
+				if
+					input.UserInputType ~= Enum.UserInputType.MouseButton1
+					and input.UserInputType ~= Enum.UserInputType.Touch
+				then
+					return
+				end
+				if finished or holding or not utility.isTop(frame, input.Position.X, input.Position.Y) then
+					return
+				end
 				holding = true
 				utility.capture(nil, release)
 				stop()
-				tween = tweenService:Create(progress, TweenInfo.new(duration * (1 - progress.Value), Enum.EasingStyle.Linear), {Value = 1})
+				tween = tweenService:Create(
+					progress,
+					TweenInfo.new(duration * (1 - progress.Value), Enum.EasingStyle.Linear),
+					{ Value = 1 }
+				)
 				tween:Play()
 			end)
 
@@ -6708,7 +7222,6 @@ function library.new(config)
 			}
 		end
 
-
 		--------------------------------------
 		-- keybind ---------------------------
 		--------------------------------------
@@ -6722,11 +7235,11 @@ function library.new(config)
 			local description = config.description
 			local default = config.default or Enum.KeyCode.Unknown
 			local modifierKeys = {
-				Ctrl = {Enum.KeyCode.LeftControl, Enum.KeyCode.RightControl},
-				Shift = {Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift},
-				Alt = {Enum.KeyCode.LeftAlt, Enum.KeyCode.RightAlt},
+				Ctrl = { Enum.KeyCode.LeftControl, Enum.KeyCode.RightControl },
+				Shift = { Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift },
+				Alt = { Enum.KeyCode.LeftAlt, Enum.KeyCode.RightAlt },
 			}
-			local modifierOrder = {"Ctrl", "Shift", "Alt"}
+			local modifierOrder = { "Ctrl", "Shift", "Alt" }
 			local function modifierOf(keyCode)
 				for name, codes in modifierKeys do
 					if table.find(codes, keyCode) then
@@ -6746,7 +7259,10 @@ function library.new(config)
 					for index, part in parts do
 						part = string.gsub(part, "%s", "")
 						local lowered = string.lower(part)
-						local mod = (lowered == "ctrl" or lowered == "control") and "Ctrl" or lowered == "shift" and "Shift" or lowered == "alt" and "Alt" or nil
+						local mod = (lowered == "ctrl" or lowered == "control") and "Ctrl"
+							or lowered == "shift" and "Shift"
+							or lowered == "alt" and "Alt"
+							or nil
 						if mod and index < #parts then
 							found[mod] = true
 						else
@@ -6812,7 +7328,7 @@ function library.new(config)
 				Parent = tab.list,
 			}, {
 				utility.create("Frame", {
-					AnchorPoint = Vector2.new(1, .5),
+					AnchorPoint = Vector2.new(1, 0.5),
 					BackgroundTransparency = 0,
 					Name = "keybindBg",
 					Position = UDim2.new(1, -8, 0.5, 0),
@@ -6833,13 +7349,17 @@ function library.new(config)
 					}),
 					utility.create("TextLabel", {
 						Visible = true,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Medium,
+							Enum.FontStyle.Normal
+						),
 						TextColor3 = Color3.fromRGB(255, 255, 255),
 						ZIndex = 1,
 						Text = "",
 						Name = "label",
 						TextXAlignment = Enum.TextXAlignment.Center,
-						AnchorPoint = Vector2.new(.5, 0.5),
+						AnchorPoint = Vector2.new(0.5, 0.5),
 						TextScaled = false,
 						BackgroundTransparency = 1,
 						Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -6850,19 +7370,23 @@ function library.new(config)
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 
 				utility.create("TextLabel", {
 					Visible = true,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 					TextColor3 = Color3.fromRGB(255, 255, 255),
 					ZIndex = 10,
 					Text = title,
@@ -6879,7 +7403,7 @@ function library.new(config)
 				utility.create("UICorner", {
 					Name = "UICorner",
 					CornerRadius = UDim.new(0, 5),
-				})
+				}),
 			})
 
 			local keybindBg = keybindFrame.keybindBg
@@ -6892,9 +7416,15 @@ function library.new(config)
 				end
 
 				if typeof(input) == "EnumItem" and input.EnumType == Enum.UserInputType then
-					if input == Enum.UserInputType.MouseButton1 then return "LMB" end
-					if input == Enum.UserInputType.MouseButton2 then return "RMB" end
-					if input == Enum.UserInputType.MouseButton3 then return "MMB" end
+					if input == Enum.UserInputType.MouseButton1 then
+						return "LMB"
+					end
+					if input == Enum.UserInputType.MouseButton2 then
+						return "RMB"
+					end
+					if input == Enum.UserInputType.MouseButton3 then
+						return "MMB"
+					end
 					return tostring(input):gsub("Enum.UserInputType.", "")
 				end
 
@@ -6910,45 +7440,56 @@ function library.new(config)
 
 				task.defer(function()
 					local bounds = keyLabel.TextBounds
-					utility.tween(keybindBg, .3, {
-						Size = UDim2.new(0, bounds.X + 20, 0, 30)
+					utility.tween(keybindBg, 0.3, {
+						Size = UDim2.new(0, bounds.X + 20, 0, 30),
 					}, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
 					keyLabel.TextTransparency = 1
-					tweenService:Create(keyLabel, TweenInfo.new(.5), {
-						TextTransparency = 0
-					}):Play()
+					tweenService
+						:Create(keyLabel, TweenInfo.new(0.5), {
+							TextTransparency = 0,
+						})
+						:Play()
 				end)
 			end
 
 			window:tooltip(keybindBg, "")
 			local conflictEntry = {}
 			function conflictEntry.signature()
-				if key == Enum.KeyCode.Unknown then return nil end
+				if key == Enum.KeyCode.Unknown then
+					return nil
+				end
 				return table.concat(modifiers, "+") .. "+" .. tostring(key)
 			end
 			function conflictEntry.show(other)
 				keybindBg:SetAttribute("tooltip", other and ("same key as " .. other) or "")
-				utility.tween(keyLabel, 0.3, {TextColor3 = other and Color3.fromRGB(248, 113, 113) or Color3.fromRGB(255, 255, 255)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+				utility.tween(
+					keyLabel,
+					0.3,
+					{ TextColor3 = other and Color3.fromRGB(248, 113, 113) or Color3.fromRGB(255, 255, 255) },
+					Enum.EasingStyle.Quart,
+					Enum.EasingDirection.Out
+				)
 			end
 			conflictEntry.title = title
 			window.keybinds = window.keybinds or {}
 			table.insert(window.keybinds, conflictEntry)
-			window.checkKeybinds = window.checkKeybinds or function()
-				for _, entry in window.keybinds do
-					local mine = entry.signature()
-					local other
-					if mine then
-						for _, candidate in window.keybinds do
-							if candidate ~= entry and candidate.signature() == mine then
-								other = candidate.title
-								break
+			window.checkKeybinds = window.checkKeybinds
+				or function()
+					for _, entry in window.keybinds do
+						local mine = entry.signature()
+						local other
+						if mine then
+							for _, candidate in window.keybinds do
+								if candidate ~= entry and candidate.signature() == mine then
+									other = candidate.title
+									break
+								end
 							end
 						end
+						entry.show(other)
 					end
-					entry.show(other)
 				end
-			end
 			task.defer(window.checkKeybinds)
 
 			local function setKey(newKey, newModifiers)
@@ -6956,8 +7497,8 @@ function library.new(config)
 				pendingModifier = nil
 				preview = "..."
 
-				utility.tween(stroke, .3, {
-					Transparency = 1
+				utility.tween(stroke, 0.3, {
+					Transparency = 1,
 				})
 
 				if newKey ~= nil then
@@ -6978,7 +7519,9 @@ function library.new(config)
 			refresh()
 
 			local function isMatch(input)
-				if key == Enum.KeyCode.Unknown then return false end
+				if key == Enum.KeyCode.Unknown then
+					return false
+				end
 				for _, name in modifiers do
 					local held = false
 					for _, code in modifierKeys[name] do
@@ -6986,7 +7529,9 @@ function library.new(config)
 							held = true
 						end
 					end
-					if not held then return false end
+					if not held then
+						return false
+					end
 				end
 
 				if key.EnumType == Enum.KeyCode then
@@ -7001,10 +7546,13 @@ function library.new(config)
 			end
 
 			keybindBg.InputBegan:Connect(function(input)
-				if not utility.isTop(keybindBg, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1
-					or input.UserInputType == Enum.UserInputType.Touch then
-
+				if not utility.isTop(keybindBg, input.Position.X, input.Position.Y) then
+					return
+				end
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
 					isBinding = not isBinding
 					preview = "..."
 					pendingModifier = nil
@@ -7012,13 +7560,12 @@ function library.new(config)
 					if isBinding then
 						ignoreInput = true
 
-						utility.tween(stroke, .3, {
-							Transparency = 0
+						utility.tween(stroke, 0.3, {
+							Transparency = 0,
 						})
 
 						task.delay(0.01, function()
 							ignoreInput = false
-
 						end)
 					end
 
@@ -7027,7 +7574,9 @@ function library.new(config)
 			end)
 
 			local beganConn = userInputService.InputBegan:Connect(function(input, gp)
-				if ignoreInput then return end
+				if ignoreInput then
+					return
+				end
 
 				if isBinding then
 					if input.UserInputType == Enum.UserInputType.Keyboard then
@@ -7052,7 +7601,9 @@ function library.new(config)
 					return
 				end
 
-				if not isMatch(input) then return end
+				if not isMatch(input) then
+					return
+				end
 
 				if mode == "toggle" then
 					state = not state
@@ -7064,16 +7615,23 @@ function library.new(config)
 
 			table.insert(library.connections, beganConn)
 
-			table.insert(library.connections, userInputService.InputEnded:Connect(function(input)
-				if isBinding and pendingModifier and input.KeyCode == pendingModifier then
-					setKey(pendingModifier, {})
-				end
-			end))
+			table.insert(
+				library.connections,
+				userInputService.InputEnded:Connect(function(input)
+					if isBinding and pendingModifier and input.KeyCode == pendingModifier then
+						setKey(pendingModifier, {})
+					end
+				end)
+			)
 
 			if mode == "hold" then
 				local endedConn = userInputService.InputEnded:Connect(function(input)
-					if key == Enum.KeyCode.Unknown then return end
-					if not isMatch(input) then return end
+					if key == Enum.KeyCode.Unknown then
+						return
+					end
+					if not isMatch(input) then
+						return
+					end
 
 					if suppressRelease and (tick() - lastSet < 0.3) then
 						suppressRelease = false
@@ -7094,7 +7652,11 @@ function library.new(config)
 
 			if description then
 				utility.create("TextLabel", {
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					TextColor3 = Color3.fromRGB(100, 100, 100),
 					ZIndex = 10,
 					Text = description,
@@ -7108,7 +7670,7 @@ function library.new(config)
 					TextSize = 14,
 					Visible = true,
 					Size = UDim2.new(1, -145, 0, 12),
-					Parent = keybindFrame
+					Parent = keybindFrame,
 				})
 			end
 
@@ -7127,12 +7689,9 @@ function library.new(config)
 					if fireChanged then
 						changedCallback(key)
 					end
-
 				end,
-
 			}
 		end
-
 
 		--------------------------------------
 		-- input -----------------------------
@@ -7144,9 +7703,7 @@ function library.new(config)
 			local description = config.description
 			local default = config.default or ""
 			local placeholder = config.placeholder or "..."
-			local callback = config.callback or function()
-
-			end
+			local callback = config.callback or function() end
 
 			local value = default
 			local clear = config.clear or false
@@ -7162,7 +7719,7 @@ function library.new(config)
 				ZIndex = 10,
 				BackgroundColor3 = Color3.fromRGB(15, 15, 15),
 				Size = UDim2.new(1, 0, 0, (description and 54 or 44)),
-				Parent = tab.list
+				Parent = tab.list,
 			}, {
 				utility.create("Frame", {
 					AnchorPoint = Vector2.new(1, 0.5),
@@ -7176,7 +7733,11 @@ function library.new(config)
 				}, {
 					utility.create("TextBox", {
 						Visible = true,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Medium,
+							Enum.FontStyle.Normal
+						),
 						TextColor3 = Color3.fromRGB(255, 255, 255),
 						ZIndex = 1,
 						Text = default,
@@ -7206,14 +7767,14 @@ function library.new(config)
 					}),
 					utility.create("UIShadow", {
 						Offset = UDim2.new(0, 0, 0, 0),
-						Transparency = .5,
+						Transparency = 0.5,
 						Name = "UIShadow",
 						BlurRadius = UDim.new(0, 15),
 						Color = Color3.fromRGB(0, 0, 0),
 						ZIndex = 1,
 						Spread = UDim2.new(0, 0, 0, 0),
 						Enabled = true,
-					})
+					}),
 				}),
 				utility.create("UICorner", {
 					Name = "UICorner",
@@ -7222,7 +7783,11 @@ function library.new(config)
 
 				utility.create("TextLabel", {
 					Visible = true,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 					TextColor3 = Color3.fromRGB(255, 255, 255),
 					ZIndex = 10,
 					Text = "Input",
@@ -7236,7 +7801,7 @@ function library.new(config)
 					TextYAlignment = Enum.TextYAlignment.Center,
 					TextSize = 14,
 					Size = UDim2.new(1, -145, 0, 13),
-				})
+				}),
 			})
 
 			local titleLabel = inputFrame.title
@@ -7290,7 +7855,9 @@ function library.new(config)
 			end
 
 			local function drawMask()
-				if not masked then return end
+				if not masked then
+					return
+				end
 				local text = inputBox.Text
 				inputBox.TextTransparency = revealed and 0 or 1
 				mask.Visible = not revealed
@@ -7336,7 +7903,9 @@ function library.new(config)
 			end
 
 			local function suggest(text)
-				if text == "" or masked then return nil end
+				if text == "" or masked then
+					return nil
+				end
 				local lower = string.lower(text)
 				for _, option in input.autocompletes or {} do
 					option = tostring(option)
@@ -7360,7 +7929,7 @@ function library.new(config)
 						width = math.max(width, ghost.TextBounds.X)
 					end
 					utility.tween(inputBg, 0.3, {
-						Size = UDim2.new(0, width + 20, 0, 30)
+						Size = UDim2.new(0, width + 20, 0, 30),
 					}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 				end)
 			end
@@ -7369,20 +7938,35 @@ function library.new(config)
 				local text = inputBox.Text
 				suggestion = inputBox:IsFocused() and suggest(text) or nil
 				if suggestion then
-					ghost.Text = '<font transparency="1">' .. esc(text) .. "</font>" .. esc(string.sub(suggestion, #text + 1))
+					ghost.Text = '<font transparency="1">'
+						.. esc(text)
+						.. "</font>"
+						.. esc(string.sub(suggestion, #text + 1))
 					if not ghostShown then
 						ghostShown = true
-						utility.tween(ghost, 0.25, {TextTransparency = 0}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+						utility.tween(
+							ghost,
+							0.25,
+							{ TextTransparency = 0 },
+							Enum.EasingStyle.Quart,
+							Enum.EasingDirection.Out
+						)
 					end
 				elseif ghostShown then
 					ghostShown = false
-					utility.tween(ghost, 0.2, {TextTransparency = 1}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+					utility.tween(
+						ghost,
+						0.2,
+						{ TextTransparency = 1 },
+						Enum.EasingStyle.Quart,
+						Enum.EasingDirection.Out
+					)
 				end
 			end
 
 			local function update()
 				if numerical then
-					local digits = inputBox.Text:gsub('%D+', '')
+					local digits = inputBox.Text:gsub("%D+", "")
 					if digits ~= inputBox.Text then
 						inputBox.Text = digits
 						return
@@ -7405,10 +7989,22 @@ function library.new(config)
 
 			if masked then
 				eye.MouseEnter:Connect(function()
-					utility.tween(eye, 0.25, {TextColor3 = Color3.fromRGB(255, 255, 255)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+					utility.tween(
+						eye,
+						0.25,
+						{ TextColor3 = Color3.fromRGB(255, 255, 255) },
+						Enum.EasingStyle.Quart,
+						Enum.EasingDirection.Out
+					)
 				end)
 				eye.MouseLeave:Connect(function()
-					utility.tween(eye, 0.3, {TextColor3 = Color3.fromRGB(100, 100, 100)}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+					utility.tween(
+						eye,
+						0.3,
+						{ TextColor3 = Color3.fromRGB(100, 100, 100) },
+						Enum.EasingStyle.Quart,
+						Enum.EasingDirection.Out
+					)
 				end)
 				eye.MouseButton1Click:Connect(function()
 					revealed = not revealed
@@ -7427,7 +8023,9 @@ function library.new(config)
 					blink = 0
 				end
 				inputBox.Focused:Connect(function()
-					if caretLoop then return end
+					if caretLoop then
+						return
+					end
 					caretLoop = runService.RenderStepped:Connect(function(dt)
 						if revealed then
 							caret.Visible = false
@@ -7444,11 +8042,11 @@ function library.new(config)
 				task.defer(drawMask)
 			end
 
-			local conn1,conn2
+			local conn1, conn2
 
 			inputBox.Focused:Connect(function()
 				utility.tween(inputBg.UIStroke, 0.3, {
-					Transparency = 0
+					Transparency = 0,
 				})
 				updateGhost()
 				resize()
@@ -7456,7 +8054,7 @@ function library.new(config)
 
 			inputBox.FocusLost:Connect(function(enterPressed)
 				utility.tween(inputBg.UIStroke, 0.3, {
-					Transparency = 1
+					Transparency = 1,
 				})
 				if enterPressed and suggestion then
 					local picked = suggestion
@@ -7479,7 +8077,11 @@ function library.new(config)
 			if description then
 				utility.create("TextLabel", {
 					Visible = true,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					TextColor3 = Color3.fromRGB(100, 100, 100),
 					ZIndex = 10,
 					Text = description,
@@ -7517,7 +8119,8 @@ function library.new(config)
 		local quartStyle = Enum.EasingStyle.Quart
 		local easeOut = Enum.EasingDirection.Out
 		local function clicked(input)
-			return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+			return input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
 		end
 
 		local function setHeader(frame, config, defaultTitle, rightWidth)
@@ -7551,10 +8154,10 @@ function library.new(config)
 
 		local function setBox(box, state, instant)
 			local goals = {
-				{box.fill, {BackgroundTransparency = state and 0 or 1}},
-				{box.fill.scale, {Scale = state and 1 or 0.6}},
-				{box.check, {TextTransparency = state and 0 or 1}},
-				{box.check.scale, {Scale = state and 1 or 0.5}},
+				{ box.fill, { BackgroundTransparency = state and 0 or 1 } },
+				{ box.fill.scale, { Scale = state and 1 or 0.6 } },
+				{ box.check, { TextTransparency = state and 0 or 1 } },
+				{ box.check.scale, { Scale = state and 1 or 0.5 } },
 			}
 			for _, goal in goals do
 				if instant then
@@ -7574,9 +8177,8 @@ function library.new(config)
 		end
 
 		local function hover(box, hovered)
-			utility.tween(box.UIStroke, 0.25, {Thickness = hovered and 1 or 0}, quartStyle, easeOut)
+			utility.tween(box.UIStroke, 0.25, { Thickness = hovered and 1 or 0 }, quartStyle, easeOut)
 		end
-
 
 		--------------------------------------
 		-- segmented -------------------------
@@ -7584,7 +8186,7 @@ function library.new(config)
 
 		function tab:createSegmented(config)
 			config = config or {}
-			local options = config.options or {"one", "two", "three"}
+			local options = config.options or { "one", "two", "three" }
 			local callback = config.callback or function() end
 			local current = config.default or options[1]
 			local textService = game:GetService("TextService")
@@ -7611,7 +8213,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("TextLabel", {
@@ -7625,7 +8231,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("Frame", {
@@ -7690,7 +8300,9 @@ function library.new(config)
 			local widths = {}
 			local total = 0
 			for index, option in options do
-				local width = math.ceil(textService:GetTextSize(tostring(option), 13, fontEnum, Vector2.new(1000, 100)).X) + 36
+				local width = math.ceil(
+					textService:GetTextSize(tostring(option), 13, fontEnum, Vector2.new(1000, 100)).X
+				) + 36
 				widths[index] = width
 				total += width
 			end
@@ -7712,7 +8324,11 @@ function library.new(config)
 					Text = "low",
 					TextColor3 = Color3.fromRGB(100, 100, 100),
 					TextSize = 13,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					AutoButtonColor = false,
 				})
 				button.Name = tostring(option)
@@ -7725,16 +8341,18 @@ function library.new(config)
 				buttons[option] = button
 				button.MouseEnter:Connect(function()
 					if option ~= current then
-						utility.tween(button, 0.25, {TextColor3 = Color3.fromRGB(170, 170, 170)}, quartStyle, easeOut)
+						utility.tween(button, 0.25, { TextColor3 = Color3.fromRGB(170, 170, 170) }, quartStyle, easeOut)
 					end
 				end)
 				button.MouseLeave:Connect(function()
 					if option ~= current then
-						utility.tween(button, 0.3, {TextColor3 = unselectedColor}, quartStyle, easeOut)
+						utility.tween(button, 0.3, { TextColor3 = unselectedColor }, quartStyle, easeOut)
 					end
 				end)
 				button.MouseButton1Click:Connect(function()
-					if not utility.isTop(button) then return end
+					if not utility.isTop(button) then
+						return
+					end
 					if option ~= current then
 						select(option)
 					end
@@ -7745,22 +8363,30 @@ function library.new(config)
 
 			select = function(option, skipCallback, instant)
 				local button = buttons[option]
-				if not button then return end
+				if not button then
+					return
+				end
 				current = option
 				if instant then
 					indicator.Position = button.Position
 					indicator.Size = button.Size
 				else
-					utility.tween(indicator, 0.45, {Position = button.Position, Size = button.Size}, quartStyle, easeOut)
+					utility.tween(
+						indicator,
+						0.45,
+						{ Position = button.Position, Size = button.Size },
+						quartStyle,
+						easeOut
+					)
 					indicator.bar.Size = UDim2.fromOffset(math.max(barSize.X.Offset - 6, 2), barSize.Y.Offset)
-					utility.tween(indicator.bar, 0.5, {Size = barSize}, quartStyle, easeOut)
+					utility.tween(indicator.bar, 0.5, { Size = barSize }, quartStyle, easeOut)
 				end
 				for name, other in buttons do
 					local goal = name == option and Color3.fromRGB(255, 255, 255) or unselectedColor
 					if instant then
 						other.TextColor3 = goal
 					else
-						utility.tween(other, 0.3, {TextColor3 = goal}, quartStyle, easeOut)
+						utility.tween(other, 0.3, { TextColor3 = goal }, quartStyle, easeOut)
 					end
 				end
 				if not skipCallback then
@@ -7781,7 +8407,6 @@ function library.new(config)
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- checkbox --------------------------
@@ -7814,7 +8439,11 @@ function library.new(config)
 						TextSize = 14,
 						TextScaled = true,
 						TextXAlignment = Enum.TextXAlignment.Left,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Medium,
+							Enum.FontStyle.Normal
+						),
 						TextWrapped = true,
 					}),
 					utility.create("TextLabel", {
@@ -7828,7 +8457,11 @@ function library.new(config)
 						TextSize = 14,
 						TextScaled = true,
 						TextXAlignment = Enum.TextXAlignment.Left,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Regular,
+							Enum.FontStyle.Normal
+						),
 						TextWrapped = true,
 					}),
 					utility.create("Frame", {
@@ -7872,7 +8505,11 @@ function library.new(config)
 							Text = "✓",
 							TextColor3 = utility.contrast(library.theme.accent),
 							TextSize = 14,
-							FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+							FontFace = Font.new(
+								"rbxasset://fonts/families/Roboto.json",
+								Enum.FontWeight.Bold,
+								Enum.FontStyle.Normal
+							),
 						}, {
 							utility.create("UIScale", {
 								Name = "scale",
@@ -7894,10 +8531,16 @@ function library.new(config)
 					end
 				end
 
-				frame.MouseEnter:Connect(function() hover(box, true) end)
-				frame.MouseLeave:Connect(function() hover(box, false) end)
+				frame.MouseEnter:Connect(function()
+					hover(box, true)
+				end)
+				frame.MouseLeave:Connect(function()
+					hover(box, false)
+				end)
 				frame.InputBegan:Connect(function(input)
-					if not utility.isTop(frame, input.Position.X, input.Position.Y) then return end
+					if not utility.isTop(frame, input.Position.X, input.Position.Y) then
+						return
+					end
 					if clicked(input) then
 						set(not state)
 					end
@@ -7946,7 +8589,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("TextLabel", {
@@ -7960,7 +8607,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("Frame", {
@@ -8005,7 +8656,7 @@ function library.new(config)
 				if instant then
 					entry.label.TextColor3 = color
 				else
-					utility.tween(entry.label, 0.3, {TextColor3 = color}, quartStyle, easeOut)
+					utility.tween(entry.label, 0.3, { TextColor3 = color }, quartStyle, easeOut)
 				end
 			end
 
@@ -8062,7 +8713,11 @@ function library.new(config)
 							TextColor3 = utility.contrast(library.theme.accent),
 							TextTransparency = 1,
 							TextSize = 14,
-							FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+							FontFace = Font.new(
+								"rbxasset://fonts/families/Roboto.json",
+								Enum.FontWeight.Bold,
+								Enum.FontStyle.Normal
+							),
 						}, {
 							utility.create("UIScale", {
 								Name = "scale",
@@ -8080,7 +8735,11 @@ function library.new(config)
 						TextColor3 = Color3.fromRGB(150, 150, 150),
 						TextSize = 13,
 						TextXAlignment = Enum.TextXAlignment.Left,
-						FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/Roboto.json",
+							Enum.FontWeight.Regular,
+							Enum.FontStyle.Normal
+						),
 					}),
 				})
 				row.Name = tostring(option)
@@ -8091,18 +8750,20 @@ function library.new(config)
 				local labelBase = label.Position
 				label.Text = tostring(option)
 				row.Parent = rows
-				entries[option] = {box = box, label = label}
+				entries[option] = { box = box, label = label }
 				setRow(option, true)
 				row.MouseEnter:Connect(function()
 					hover(box, true)
-					utility.tween(label, 0.3, {Position = labelBase + UDim2.fromOffset(3, 0)}, quartStyle, easeOut)
+					utility.tween(label, 0.3, { Position = labelBase + UDim2.fromOffset(3, 0) }, quartStyle, easeOut)
 				end)
 				row.MouseLeave:Connect(function()
 					hover(box, false)
-					utility.tween(label, 0.35, {Position = labelBase}, quartStyle, easeOut)
+					utility.tween(label, 0.35, { Position = labelBase }, quartStyle, easeOut)
 				end)
 				row.MouseButton1Click:Connect(function()
-					if not utility.isTop(row) then return end
+					if not utility.isTop(row) then
+						return
+					end
 					checked[option] = not checked[option] or nil
 					setRow(option)
 					callback(getChecked())
@@ -8117,7 +8778,7 @@ function library.new(config)
 				end,
 				set = function(_, list, skipCallback)
 					table.clear(checked)
-					for _, option in (type(list) == "table" and list or {list}) do
+					for _, option in (type(list) == "table" and list or { list }) do
 						checked[option] = true
 					end
 					for _, option in options do
@@ -8129,7 +8790,6 @@ function library.new(config)
 				end,
 			}
 		end
-
 
 		--------------------------------------
 		-- color picker ----------------------
@@ -8164,7 +8824,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Medium,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("TextLabel", {
@@ -8178,7 +8842,11 @@ function library.new(config)
 					TextSize = 14,
 					TextScaled = true,
 					TextXAlignment = Enum.TextXAlignment.Left,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Regular,
+						Enum.FontStyle.Normal
+					),
 					TextWrapped = true,
 				}),
 				utility.create("TextButton", {
@@ -8222,7 +8890,11 @@ function library.new(config)
 						TextColor3 = Color3.fromRGB(200, 200, 200),
 						TextSize = 12,
 						TextXAlignment = Enum.TextXAlignment.Left,
-						FontFace = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+						FontFace = Font.new(
+							"rbxasset://fonts/families/RobotoMono.json",
+							Enum.FontWeight.Regular,
+							Enum.FontStyle.Normal
+						),
 					}),
 					utility.create("UIStroke", {
 						Name = "UIStroke",
@@ -8280,7 +8952,10 @@ function library.new(config)
 							}),
 							utility.create("UIGradient", {
 								Name = "UIGradient",
-								Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1)}),
+								Transparency = NumberSequence.new({
+									NumberSequenceKeypoint.new(0, 0),
+									NumberSequenceKeypoint.new(1, 1),
+								}),
 							}),
 						}),
 						utility.create("Frame", {
@@ -8296,7 +8971,10 @@ function library.new(config)
 							utility.create("UIGradient", {
 								Name = "UIGradient",
 								Rotation = 90,
-								Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0)}),
+								Transparency = NumberSequence.new({
+									NumberSequenceKeypoint.new(0, 1),
+									NumberSequenceKeypoint.new(1, 0),
+								}),
 							}),
 						}),
 						utility.create("Frame", {
@@ -8331,7 +9009,15 @@ function library.new(config)
 						}),
 						utility.create("UIGradient", {
 							Name = "UIGradient",
-							Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)), ColorSequenceKeypoint.new(0.1667, Color3.fromRGB(255, 255, 0)), ColorSequenceKeypoint.new(0.3333, Color3.fromRGB(0, 255, 0)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)), ColorSequenceKeypoint.new(0.6667, Color3.fromRGB(0, 0, 255)), ColorSequenceKeypoint.new(0.8333, Color3.fromRGB(255, 0, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))}),
+							Color = ColorSequence.new({
+								ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+								ColorSequenceKeypoint.new(0.1667, Color3.fromRGB(255, 255, 0)),
+								ColorSequenceKeypoint.new(0.3333, Color3.fromRGB(0, 255, 0)),
+								ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+								ColorSequenceKeypoint.new(0.6667, Color3.fromRGB(0, 0, 255)),
+								ColorSequenceKeypoint.new(0.8333, Color3.fromRGB(255, 0, 255)),
+								ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0)),
+							}),
 						}),
 						utility.create("Frame", {
 							Name = "cursor",
@@ -8375,7 +9061,11 @@ function library.new(config)
 							Text = "#FFC309",
 							TextColor3 = Color3.fromRGB(220, 220, 220),
 							TextSize = 12,
-							FontFace = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal),
+							FontFace = Font.new(
+								"rbxasset://fonts/families/RobotoMono.json",
+								Enum.FontWeight.Regular,
+								Enum.FontStyle.Normal
+							),
 							TextXAlignment = Enum.TextXAlignment.Left,
 							ClearTextOnFocus = false,
 						}),
@@ -8428,11 +9118,17 @@ function library.new(config)
 				color = Color3.fromHSV(hue, sat, val)
 				local hexText = "#" .. string.upper(color:ToHex())
 				local glide = 0.2
-				utility.tween(sv, glide, {BackgroundColor3 = Color3.fromHSV(hue, 1, 1)}, quartStyle, easeOut)
-				utility.tween(svCursor, glide, {Position = UDim2.fromScale(sat, 1 - val), BackgroundColor3 = color}, quartStyle, easeOut)
-				utility.tween(hueCursor, glide, {Position = UDim2.fromScale(hue, 0.5)}, quartStyle, easeOut)
-				utility.tween(pill.swatch, glide, {BackgroundColor3 = color}, quartStyle, easeOut)
-				utility.tween(preview, glide, {BackgroundColor3 = color}, quartStyle, easeOut)
+				utility.tween(sv, glide, { BackgroundColor3 = Color3.fromHSV(hue, 1, 1) }, quartStyle, easeOut)
+				utility.tween(
+					svCursor,
+					glide,
+					{ Position = UDim2.fromScale(sat, 1 - val), BackgroundColor3 = color },
+					quartStyle,
+					easeOut
+				)
+				utility.tween(hueCursor, glide, { Position = UDim2.fromScale(hue, 0.5) }, quartStyle, easeOut)
+				utility.tween(pill.swatch, glide, { BackgroundColor3 = color }, quartStyle, easeOut)
+				utility.tween(preview, glide, { BackgroundColor3 = color }, quartStyle, easeOut)
 				pill.hex.Text = hexText
 				if not hexBox:IsFocused() then
 					hexBox.Text = hexText
@@ -8479,10 +9175,10 @@ function library.new(config)
 			end)
 
 			hexBox.Focused:Connect(function()
-				utility.tween(hexHolder.UIStroke, 0.3, {Color = Color3.fromRGB(30, 30, 30)}, quartStyle, easeOut)
+				utility.tween(hexHolder.UIStroke, 0.3, { Color = Color3.fromRGB(30, 30, 30) }, quartStyle, easeOut)
 			end)
 			hexBox.FocusLost:Connect(function()
-				utility.tween(hexHolder.UIStroke, 0.3, {Color = hexStroke}, quartStyle, easeOut)
+				utility.tween(hexHolder.UIStroke, 0.3, { Color = hexStroke }, quartStyle, easeOut)
 				local text = string.gsub(hexBox.Text, "[^%x]", "")
 				if #text == 3 then
 					text = string.gsub(text, "%x", "%0%0")
@@ -8525,15 +9221,15 @@ function library.new(config)
 				if state then
 					frame.ZIndex = 999
 					panel.Visible = true
-					utility.tween(panel, 0.45, {Size = openSize}, quartStyle, easeOut)
-					utility.tween(pill.UIStroke, 0.3, {Transparency = 0}, quartStyle, easeOut)
+					utility.tween(panel, 0.45, { Size = openSize }, quartStyle, easeOut)
+					utility.tween(pill.UIStroke, 0.3, { Transparency = 0 }, quartStyle, easeOut)
 				else
 					draggingSv, draggingHue = false, false
 					if frame.ZIndex > 500 then
 						frame.ZIndex = 500
 					end
-					utility.tween(panel, 0.35, {Size = closedSize}, quartStyle, easeOut)
-					utility.tween(pill.UIStroke, 0.3, {Transparency = 1}, quartStyle, easeOut)
+					utility.tween(panel, 0.35, { Size = closedSize }, quartStyle, easeOut)
+					utility.tween(pill.UIStroke, 0.3, { Transparency = 1 }, quartStyle, easeOut)
 					task.delay(0.36, function()
 						if token == openToken and not open then
 							panel.Visible = false
@@ -8544,21 +9240,31 @@ function library.new(config)
 			end
 
 			pill.MouseButton1Click:Connect(function()
-				if not utility.isTop(pill) then return end
+				if not utility.isTop(pill) then
+					return
+				end
 				setOpen(not open)
 			end)
 
 			local function within(gui, location)
 				local position, size = gui.AbsolutePosition, gui.AbsoluteSize
-				return location.X >= position.X and location.X <= position.X + size.X and location.Y >= position.Y and location.Y <= position.Y + size.Y
+				return location.X >= position.X
+					and location.X <= position.X + size.X
+					and location.Y >= position.Y
+					and location.Y <= position.Y + size.Y
 			end
-			table.insert(library.connections, userInputService.InputBegan:Connect(function(input)
-				if not open or not clicked(input) then return end
-				local location = cursorPos()
-				if not within(panel, location) and not within(pill, location) then
-					setOpen(false)
-				end
-			end))
+			table.insert(
+				library.connections,
+				userInputService.InputBegan:Connect(function(input)
+					if not open or not clicked(input) then
+						return
+					end
+					local location = cursorPos()
+					if not within(panel, location) and not within(pill, location) then
+						setOpen(false)
+					end
+				end)
+			)
 
 			render(true)
 			frame.Parent = tab.list
@@ -8575,7 +9281,6 @@ function library.new(config)
 			}
 		end
 
-
 		--------------------------------------
 		-- layout ----------------------------
 		--------------------------------------
@@ -8584,7 +9289,8 @@ function library.new(config)
 			local textService = game:GetService("TextService")
 			local quart = Enum.EasingStyle.Quart
 			local out = Enum.EasingDirection.Out
-			local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+			local regular =
+				Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 			local accent = library.theme.accent
 			local guideColor = Color3.fromRGB(30, 30, 30)
 			local idleColor = Color3.fromRGB(100, 100, 100)
@@ -8646,7 +9352,11 @@ function library.new(config)
 				local counter = 0
 				return setmetatable({}, {
 					__index = function(_, key)
-						if type(key) ~= "string" or string.sub(key, 1, 6) ~= "create" or type(tab[key]) ~= "function" then
+						if
+							type(key) ~= "string"
+							or string.sub(key, 1, 6) ~= "create"
+							or type(tab[key]) ~= "function"
+						then
 							return nil
 						end
 						return function(_, ...)
@@ -8672,14 +9382,13 @@ function library.new(config)
 				})
 			end
 
-
 			--------------------------------------
 			-- groupboxes ------------------------
 			--------------------------------------
 
 			function tab:createGroupbox(config)
 				if type(config) == "string" then
-					config = {title = config}
+					config = { title = config }
 				end
 				config = config or {}
 				local side = config.side == "right" and "right" or "left"
@@ -8693,7 +9402,7 @@ function library.new(config)
 						Size = UDim2.new(1, 0, 0, 0),
 						ZIndex = 10,
 					})
-					for index, name in {"left", "right"} do
+					for index, name in { "left", "right" } do
 						utility.create("Frame", {
 							Name = name,
 							BackgroundTransparency = 1,
@@ -8703,7 +9412,14 @@ function library.new(config)
 							ZIndex = 10,
 							Parent = columns,
 						}, {
-							utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}),
+							utility.create(
+								"UIListLayout",
+								{
+									Name = "UIListLayout",
+									Padding = UDim.new(0, 8),
+									SortOrder = Enum.SortOrder.LayoutOrder,
+								}
+							),
 						})
 					end
 					local sideDepth = zSync(columns, columns)
@@ -8731,8 +9447,16 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = column,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(15, 15, 15), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = Color3.fromRGB(15, 15, 15),
+							Thickness = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}
+					),
 				})
 				local top = utility.create("Frame", {
 					Name = "top",
@@ -8750,7 +9474,7 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = top,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 7)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 7) }),
 				})
 				local outlineFill = utility.create("Frame", {
 					Name = "fill",
@@ -8769,7 +9493,7 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = top,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
 				})
 				local headerFill = utility.create("Frame", {
 					Name = "fill",
@@ -8803,7 +9527,10 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = box,
 				}, {
-					utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}),
+					utility.create(
+						"UIListLayout",
+						{ Name = "UIListLayout", Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }
+					),
 					utility.create("UIPadding", {
 						PaddingTop = UDim.new(0, 8),
 						PaddingBottom = UDim.new(0, 8),
@@ -8861,19 +9588,27 @@ function library.new(config)
 					end)
 
 					local function setCollapsed(state)
-						if state == collapsed then return end
+						if state == collapsed then
+							return
+						end
 						collapsed = state
 						token += 1
 						local mine = token
 						animating = true
 						box.ClipsDescendants = true
-						utility.tween(chevron, 0.4, {Rotation = collapsed and 90 or 180}, quart, out)
-						utility.tween(box, 0.45, {Size = UDim2.new(1, 0, 0, collapsed and 32 or fullHeight())}, quart, out)
+						utility.tween(chevron, 0.4, { Rotation = collapsed and 90 or 180 }, quart, out)
+						utility.tween(
+							box,
+							0.45,
+							{ Size = UDim2.new(1, 0, 0, collapsed and 32 or fullHeight()) },
+							quart,
+							out
+						)
 						if collapsed then
 							task.delay(0.3, function()
 								if mine == token then
-									utility.tween(headerFill, 0.15, {BackgroundTransparency = 1}, quart, out)
-									utility.tween(outlineFill, 0.15, {BackgroundTransparency = 1}, quart, out)
+									utility.tween(headerFill, 0.15, { BackgroundTransparency = 1 }, quart, out)
+									utility.tween(outlineFill, 0.15, { BackgroundTransparency = 1 }, quart, out)
 								end
 							end)
 						else
@@ -8881,7 +9616,9 @@ function library.new(config)
 							outlineFill.BackgroundTransparency = 0
 						end
 						task.delay(0.45, function()
-							if mine ~= token then return end
+							if mine ~= token then
+								return
+							end
 							animating = false
 							if not collapsed then
 								box.ClipsDescendants = false
@@ -8891,15 +9628,22 @@ function library.new(config)
 					end
 
 					header.InputBegan:Connect(function(input)
-						if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-						if not utility.isTop(header, input.Position.X, input.Position.Y) then return end
+						if
+							input.UserInputType ~= Enum.UserInputType.MouseButton1
+							and input.UserInputType ~= Enum.UserInputType.Touch
+						then
+							return
+						end
+						if not utility.isTop(header, input.Position.X, input.Position.Y) then
+							return
+						end
 						setCollapsed(not collapsed)
 					end)
 					header.MouseEnter:Connect(function()
-						utility.tween(chevron, 0.25, {ImageColor3 = Color3.fromRGB(170, 170, 170)}, quart, out)
+						utility.tween(chevron, 0.25, { ImageColor3 = Color3.fromRGB(170, 170, 170) }, quart, out)
 					end)
 					header.MouseLeave:Connect(function()
-						utility.tween(chevron, 0.3, {ImageColor3 = Color3.fromRGB(100, 100, 100)}, quart, out)
+						utility.tween(chevron, 0.3, { ImageColor3 = Color3.fromRGB(100, 100, 100) }, quart, out)
 					end)
 
 					rawset(groupbox, "collapse", function(_, state)
@@ -8927,7 +9671,9 @@ function library.new(config)
 
 				if tab.content then
 					tab.content:GetPropertyChangedSignal("Visible"):Connect(function()
-						if not tab.content.Visible then return end
+						if not tab.content.Visible then
+							return
+						end
 						task.defer(function()
 							local settings = library.animation
 							local baseDelay = (box.LayoutOrder - 1) * settings.elementStagger
@@ -8937,7 +9683,13 @@ function library.new(config)
 								boxStroke.Transparency = 1
 								task.delay(baseDelay, function()
 									if tab.content.Visible then
-										utility.tween(boxStroke, settings.elementFade, {Transparency = 0}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+										utility.tween(
+											boxStroke,
+											settings.elementFade,
+											{ Transparency = 0 },
+											Enum.EasingStyle.Quart,
+											Enum.EasingDirection.Out
+										)
 									else
 										boxStroke.Transparency = 0
 									end
@@ -8955,7 +9707,10 @@ function library.new(config)
 							for index, holder in items do
 								local element = holder:FindFirstChildWhichIsA("GuiObject")
 								if element then
-									animate(element, baseDelay + math.min(index - 1, settings.maxStagger) * settings.elementStagger)
+									animate(
+										element,
+										baseDelay + math.min(index - 1, settings.maxStagger) * settings.elementStagger
+									)
 								end
 							end
 						end)
@@ -8965,14 +9720,13 @@ function library.new(config)
 				return groupbox
 			end
 
-
 			--------------------------------------
 			-- sections --------------------------
 			--------------------------------------
 
 			function tab:createSection(config)
 				if type(config) == "string" then
-					config = {title = config}
+					config = { title = config }
 				end
 				config = config or {}
 				local frame = utility.create("Frame", {
@@ -8998,7 +9752,11 @@ function library.new(config)
 					Text = string.upper(config.title or "section"),
 					TextColor3 = Color3.fromRGB(100, 100, 100),
 					TextSize = 11,
-					FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+					FontFace = Font.new(
+						"rbxasset://fonts/families/Roboto.json",
+						Enum.FontWeight.Bold,
+						Enum.FontStyle.Normal
+					),
 					ZIndex = 10,
 					Parent = header,
 				})
@@ -9030,8 +9788,11 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = frame,
 				}, {
-					utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}),
-					utility.create("UIPadding", {PaddingBottom = UDim.new(0, 6)}),
+					utility.create(
+						"UIListLayout",
+						{ Name = "UIListLayout", Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }
+					),
+					utility.create("UIPadding", { PaddingBottom = UDim.new(0, 6) }),
 				})
 
 				local depth = zSync(frame, body)
@@ -9076,16 +9837,26 @@ function library.new(config)
 					end)
 
 					local function setCollapsed(state)
-						if state == collapsed then return end
+						if state == collapsed then
+							return
+						end
 						collapsed = state
 						token += 1
 						local mine = token
 						animating = true
 						frame.ClipsDescendants = true
-						utility.tween(chevron, 0.4, {Rotation = collapsed and 90 or 180}, quart, out)
-						utility.tween(frame, 0.45, {Size = UDim2.new(1, 0, 0, collapsed and 24 or fullHeight())}, quart, out)
+						utility.tween(chevron, 0.4, { Rotation = collapsed and 90 or 180 }, quart, out)
+						utility.tween(
+							frame,
+							0.45,
+							{ Size = UDim2.new(1, 0, 0, collapsed and 24 or fullHeight()) },
+							quart,
+							out
+						)
 						task.delay(0.45, function()
-							if mine ~= token then return end
+							if mine ~= token then
+								return
+							end
 							animating = false
 							if not collapsed then
 								frame.ClipsDescendants = false
@@ -9095,17 +9866,24 @@ function library.new(config)
 					end
 
 					header.InputBegan:Connect(function(input)
-						if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-						if not utility.isTop(header, input.Position.X, input.Position.Y) then return end
+						if
+							input.UserInputType ~= Enum.UserInputType.MouseButton1
+							and input.UserInputType ~= Enum.UserInputType.Touch
+						then
+							return
+						end
+						if not utility.isTop(header, input.Position.X, input.Position.Y) then
+							return
+						end
 						setCollapsed(not collapsed)
 					end)
 					header.MouseEnter:Connect(function()
-						utility.tween(label, 0.25, {TextColor3 = Color3.fromRGB(170, 170, 170)}, quart, out)
-						utility.tween(chevron, 0.25, {ImageColor3 = Color3.fromRGB(170, 170, 170)}, quart, out)
+						utility.tween(label, 0.25, { TextColor3 = Color3.fromRGB(170, 170, 170) }, quart, out)
+						utility.tween(chevron, 0.25, { ImageColor3 = Color3.fromRGB(170, 170, 170) }, quart, out)
 					end)
 					header.MouseLeave:Connect(function()
-						utility.tween(label, 0.3, {TextColor3 = Color3.fromRGB(100, 100, 100)}, quart, out)
-						utility.tween(chevron, 0.3, {ImageColor3 = Color3.fromRGB(100, 100, 100)}, quart, out)
+						utility.tween(label, 0.3, { TextColor3 = Color3.fromRGB(100, 100, 100) }, quart, out)
+						utility.tween(chevron, 0.3, { ImageColor3 = Color3.fromRGB(100, 100, 100) }, quart, out)
 					end)
 
 					rawset(section, "collapse", function(_, state)
@@ -9141,11 +9919,19 @@ function library.new(config)
 
 				if tab.content then
 					tab.content:GetPropertyChangedSignal("Visible"):Connect(function()
-						if not tab.content.Visible then return end
+						if not tab.content.Visible then
+							return
+						end
 						task.defer(function()
 							local before = 0
 							for _, child in tab.list:GetChildren() do
-								if child ~= frame and child ~= frame.Parent and child:IsA("GuiObject") and child.Visible and child.AbsolutePosition.Y < frame.AbsolutePosition.Y then
+								if
+									child ~= frame
+									and child ~= frame.Parent
+									and child:IsA("GuiObject")
+									and child.Visible
+									and child.AbsolutePosition.Y < frame.AbsolutePosition.Y
+								then
 									before += 1
 								end
 							end
@@ -9164,7 +9950,10 @@ function library.new(config)
 							for index, holder in items do
 								local element = holder:FindFirstChildWhichIsA("GuiObject")
 								if element then
-									animate(element, baseDelay + math.min(index - 1, settings.maxStagger) * settings.elementStagger)
+									animate(
+										element,
+										baseDelay + math.min(index - 1, settings.maxStagger) * settings.elementStagger
+									)
 								end
 							end
 						end)
@@ -9173,7 +9962,6 @@ function library.new(config)
 
 				return section
 			end
-
 
 			--------------------------------------
 			-- sub-tabs --------------------------
@@ -9216,11 +10004,11 @@ function library.new(config)
 					Position = UDim2.new(0, 0, 1, 0),
 					Size = UDim2.fromOffset(0, 2),
 					BorderSizePixel = 0,
-					BackgroundColor3 = accent,
+					BackgroundColor3 = library.theme.accent,
 					ZIndex = 12,
 					Parent = bar,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 				})
 
 				local spine = utility.create("Frame", {
@@ -9244,7 +10032,7 @@ function library.new(config)
 				})
 
 				local pages, buttons, proxies, textWidths = {}, {}, {}, {}
-				local result = {frame = frame}
+				local result = { frame = frame }
 				local depth = zSync(frame, container)
 				local switchToken = 0
 
@@ -9256,7 +10044,9 @@ function library.new(config)
 				local function itemsOf(name)
 					local page = pages[name]
 					local items = {}
-					if not page then return items end
+					if not page then
+						return items
+					end
 					for _, child in page:GetChildren() do
 						if child:IsA("GuiObject") and child.Visible then
 							table.insert(items, child)
@@ -9288,7 +10078,7 @@ function library.new(config)
 					end
 					if time and time > 0 then
 						task.delay(fresh and (baseDelay or 0) or 0, function()
-							utility.tween(spine, time, {Size = UDim2.fromOffset(1, spineLength)}, quart, out)
+							utility.tween(spine, time, { Size = UDim2.fromOffset(1, spineLength) }, quart, out)
 						end)
 					else
 						spine.Size = UDim2.fromOffset(1, spineLength)
@@ -9311,17 +10101,24 @@ function library.new(config)
 							isNew = true
 						end
 						tick:SetAttribute("active", true)
-						local goal = {Position = UDim2.fromOffset(spineX, y), Size = UDim2.fromOffset(indent - spineX - 3, 1), BackgroundTransparency = 0}
+						local goal = {
+							Position = UDim2.fromOffset(spineX, y),
+							Size = UDim2.fromOffset(indent - spineX - 3, 1),
+							BackgroundTransparency = 0,
+						}
 						if time and time > 0 then
 							if isNew or fresh then
 								tick.Position = UDim2.fromOffset(spineX, y)
 								tick.Size = UDim2.fromOffset(0, 1)
 								tick.BackgroundTransparency = 1
-								task.delay((baseDelay or 0) + 0.1 + (index - 1) * library.animation.elementStagger, function()
-									if tick:GetAttribute("active") then
-										utility.tween(tick, 0.4, goal, quart, out)
+								task.delay(
+									(baseDelay or 0) + 0.1 + (index - 1) * library.animation.elementStagger,
+									function()
+										if tick:GetAttribute("active") then
+											utility.tween(tick, 0.4, goal, quart, out)
+										end
 									end
-								end)
+								)
 							else
 								utility.tween(tick, time, goal, quart, out)
 							end
@@ -9334,15 +10131,27 @@ function library.new(config)
 					for index = #points + 1, #ticks do
 						local tick = ticks[index]
 						tick:SetAttribute("active", false)
-						utility.tween(tick, 0.2, {BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 1)}, quart, out)
+						utility.tween(
+							tick,
+							0.2,
+							{ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 1) },
+							quart,
+							out
+						)
 					end
 				end
 
 				local function fit(time, fresh, baseDelay)
 					local height = heightOf(current)
 					if time and time > 0 then
-						utility.tween(container, time, {Size = UDim2.new(1, -indent, 0, height)}, quart, out)
-						utility.tween(frame, time, {Size = UDim2.new(1, 0, 0, barHeight + gap + height + bottom)}, quart, out)
+						utility.tween(container, time, { Size = UDim2.new(1, -indent, 0, height) }, quart, out)
+						utility.tween(
+							frame,
+							time,
+							{ Size = UDim2.new(1, 0, 0, barHeight + gap + height + bottom) },
+							quart,
+							out
+						)
 					else
 						container.Size = UDim2.new(1, -indent, 0, height)
 						frame.Size = UDim2.new(1, 0, 0, barHeight + gap + height + bottom)
@@ -9366,7 +10175,12 @@ function library.new(config)
 					local settings = library.animation
 					local stagger = settings.elementStagger
 					local holders = itemsOf(name)
-					clip(baseDelay + math.max(#holders - 1, 0) * stagger + math.max(settings.elementDuration, settings.elementFade) + 0.05)
+					clip(
+						baseDelay
+							+ math.max(#holders - 1, 0) * stagger
+							+ math.max(settings.elementDuration, settings.elementFade)
+							+ 0.05
+					)
 					for index, holder in holders do
 						local element = holder:FindFirstChildWhichIsA("GuiObject")
 						if element then
@@ -9397,10 +10211,17 @@ function library.new(config)
 
 				local function slideLine(name, instant)
 					local button = buttons[name]
-					if not button then return end
+					if not button then
+						return
+					end
 					local width = textWidths[name]
 					local goal = {
-						Position = UDim2.new(0, button.Position.X.Offset + math.floor((button.Size.X.Offset - width) / 2), 1, 0),
+						Position = UDim2.new(
+							0,
+							button.Position.X.Offset + math.floor((button.Size.X.Offset - width) / 2),
+							1,
+							0
+						),
 						Size = UDim2.fromOffset(width, 2),
 					}
 					if instant then
@@ -9412,7 +10233,9 @@ function library.new(config)
 				end
 
 				local function select(name, instant)
-					if not pages[name] then return end
+					if not pages[name] then
+						return
+					end
 					local previous = current
 					current = name
 					tab.activeSub = name
@@ -9430,7 +10253,7 @@ function library.new(config)
 						if instant then
 							button.TextColor3 = color
 						else
-							utility.tween(button, 0.3, {TextColor3 = color}, quart, out)
+							utility.tween(button, 0.3, { TextColor3 = color }, quart, out)
 						end
 					end
 					slideLine(name, instant)
@@ -9442,7 +10265,9 @@ function library.new(config)
 						task.defer(fit, 0)
 						return
 					end
-					if previous == name then return end
+					if previous == name then
+						return
+					end
 
 					local oldPage, newPage = pages[previous], pages[name]
 					for other, page in pages do
@@ -9453,7 +10278,13 @@ function library.new(config)
 
 					if oldPage then
 						local oldFader = group(oldPage)
-						utility.tween(oldFader, 0.2, {GroupTransparency = 1, Position = UDim2.fromOffset(-20 * direction, 0)}, quart, out)
+						utility.tween(
+							oldFader,
+							0.2,
+							{ GroupTransparency = 1, Position = UDim2.fromOffset(-20 * direction, 0) },
+							quart,
+							out
+						)
 						task.delay(0.21, function()
 							ungroup(oldPage, oldFader)
 							if current ~= previous then
@@ -9475,7 +10306,9 @@ function library.new(config)
 						return proxies[name]
 					end
 					table.insert(names, name)
-					local width = math.ceil(textService:GetTextSize(tostring(name), 13, Enum.Font.Roboto, Vector2.new(1000, 100)).X)
+					local width = math.ceil(
+						textService:GetTextSize(tostring(name), 13, Enum.Font.Roboto, Vector2.new(1000, 100)).X
+					)
 					textWidths[name] = width
 					local button = utility.create("TextButton", {
 						Name = tostring(name),
@@ -9494,12 +10327,12 @@ function library.new(config)
 					buttons[name] = button
 					button.MouseEnter:Connect(function()
 						if name ~= current then
-							utility.tween(button, 0.25, {TextColor3 = hoverColor}, quart, out)
+							utility.tween(button, 0.25, { TextColor3 = hoverColor }, quart, out)
 						end
 					end)
 					button.MouseLeave:Connect(function()
 						if name ~= current then
-							utility.tween(button, 0.3, {TextColor3 = idleColor}, quart, out)
+							utility.tween(button, 0.3, { TextColor3 = idleColor }, quart, out)
 						end
 					end)
 					button.MouseButton1Click:Connect(function()
@@ -9517,7 +10350,14 @@ function library.new(config)
 						ZIndex = 10,
 						Parent = container,
 					}, {
-						utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, padding), SortOrder = Enum.SortOrder.LayoutOrder}),
+						utility.create(
+							"UIListLayout",
+							{
+								Name = "UIListLayout",
+								Padding = UDim.new(0, padding),
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}
+						),
 					})
 					pages[name] = page
 					window.subPageSelectors = window.subPageSelectors or {}
@@ -9564,11 +10404,19 @@ function library.new(config)
 
 				if tab.content then
 					tab.content:GetPropertyChangedSignal("Visible"):Connect(function()
-						if not tab.content.Visible then return end
+						if not tab.content.Visible then
+							return
+						end
 						task.defer(function()
 							local before = 0
 							for _, child in tab.list:GetChildren() do
-								if child ~= frame and child ~= frame.Parent and child:IsA("GuiObject") and child.Visible and child.AbsolutePosition.Y < frame.AbsolutePosition.Y then
+								if
+									child ~= frame
+									and child ~= frame.Parent
+									and child:IsA("GuiObject")
+									and child.Visible
+									and child.AbsolutePosition.Y < frame.AbsolutePosition.Y
+								then
 									before += 1
 								end
 							end
@@ -9609,7 +10457,11 @@ function library.new(config)
 				tab[key] = function(self, config, ...)
 					local mark = #library.connections
 					local result = method(self, config, ...)
-					local flag = type(config) == "table" and config.flag ~= nil and type(result) == "table" and tostring(config.flag) or nil
+					local flag = type(config) == "table"
+							and config.flag ~= nil
+							and type(result) == "table"
+							and tostring(config.flag)
+						or nil
 					if flag then
 						library:registerFlag(flag, key, result)
 					end
@@ -9626,7 +10478,11 @@ function library.new(config)
 					end
 					if not found then
 						for _, child in tab.list:GetChildren() do
-							if not seen[child] and child:IsA("GuiObject") and not child:GetAttribute("entranceHolder") then
+							if
+								not seen[child]
+								and child:IsA("GuiObject")
+								and not child:GetAttribute("entranceHolder")
+							then
 								found = child
 								break
 							end
@@ -9651,7 +10507,7 @@ function library.new(config)
 							end)
 						end
 					end
-					for _, child in (found and {found} or {}) do
+					for _, child in (found and { found } or {}) do
 						do
 							local info = type(config) == "table" and config or {}
 							placed += 1
@@ -9669,7 +10525,11 @@ function library.new(config)
 								tab = tab,
 								frame = child,
 								kind = string.lower((string.gsub(string.sub(key, 7), "(%l)(%u)", "%1 %2"))),
-								title = tostring(info.title or info.text or string.lower((string.gsub(string.sub(key, 7), "(%l)(%u)", "%1 %2")))),
+								title = tostring(
+									info.title
+										or info.text
+										or string.lower((string.gsub(string.sub(key, 7), "(%l)(%u)", "%1 %2")))
+								),
 								description = tostring(info.description or ""),
 							})
 							if info.tooltip then
@@ -9690,23 +10550,27 @@ function library.new(config)
 					task.defer(wrapElement, list, child)
 				end
 			end
-			table.insert(library.connections, list.ChildAdded:Connect(function(child)
-				if child:IsA("GuiObject") and not child:GetAttribute("entranceHolder") then
-					task.defer(wrapElement, list, child)
-				end
-			end))
+			table.insert(
+				library.connections,
+				list.ChildAdded:Connect(function(child)
+					if child:IsA("GuiObject") and not child:GetAttribute("entranceHolder") then
+						task.defer(wrapElement, list, child)
+					end
+				end)
+			)
 		end
 
 		return tab
 	end
-
 
 	--------------------------------------
 	-- tab selection ---------------------
 	--------------------------------------
 
 	function window:selectTab(target)
-		if not target or currentTab == target or target.isDrawer then return end
+		if not target or currentTab == target or target.isDrawer then
+			return
+		end
 
 		currentTab = target
 
@@ -9723,15 +10587,19 @@ function library.new(config)
 				local goalColor = isActive and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(100, 100, 100)
 
 				if icon then
-					tweenService:Create(icon, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						ImageColor3 = goalColor
-					}):Play()
+					tweenService
+						:Create(icon, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							ImageColor3 = goalColor,
+						})
+						:Play()
 				end
 
 				if label then
-					tweenService:Create(label, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						TextColor3 = goalColor
-					}):Play()
+					tweenService
+						:Create(label, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							TextColor3 = goalColor,
+						})
+						:Play()
 				end
 			end
 
@@ -9743,16 +10611,22 @@ function library.new(config)
 					playEntrance(tab)
 
 					task.delay(0.12, function()
-						if currentTab ~= tab then return end
+						if currentTab ~= tab then
+							return
+						end
 
-						tweenService:Create(content, TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-							GroupTransparency = 0,
-						}):Play()
+						tweenService
+							:Create(content, TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+								GroupTransparency = 0,
+							})
+							:Play()
 					end)
 				else
-					tweenService:Create(content, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						GroupTransparency = 1
-					}):Play()
+					tweenService
+						:Create(content, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							GroupTransparency = 1,
+						})
+						:Play()
 
 					task.delay(0.15, function()
 						if currentTab ~= tab then
@@ -9763,7 +10637,6 @@ function library.new(config)
 			end
 		end
 	end
-
 
 	--------------------------------------
 	-- status bar ------------------------
@@ -9841,7 +10714,7 @@ function library.new(config)
 		end)
 
 		local order = 0
-		local status = {frame = bar}
+		local status = { frame = bar }
 		function status:add(name, value, where)
 			order += 1
 			local label = utility.create("TextLabel", {
@@ -9858,7 +10731,7 @@ function library.new(config)
 				ZIndex = 14,
 				Parent = where == "right" and bar.right or bar.left,
 			})
-			local item = {label = label}
+			local item = { label = label }
 			function item:set(newValue)
 				value = newValue
 				if name then
@@ -9919,8 +10792,16 @@ function library.new(config)
 				ZIndex = 14,
 				Parent = holder,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 4)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 4) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
 				utility.create("UIShadow", {
 					Name = "UIShadow",
 					Offset = UDim2.new(0, 0, 0, 0),
@@ -9941,27 +10822,31 @@ function library.new(config)
 			local function show(text)
 				pill.Text = text
 				task.defer(function()
-					utility.tween(pill, 0.3, {Size = UDim2.new(0, pill.TextBounds.X + 12, 0, 16)}, quart, out)
+					utility.tween(pill, 0.3, { Size = UDim2.new(0, pill.TextBounds.X + 12, 0, 16) }, quart, out)
 					pill.TextTransparency = 1
-					tweenService:Create(pill, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
+					tweenService:Create(pill, TweenInfo.new(0.5), { TextTransparency = 0 }):Play()
 				end)
 			end
 			show(keyText())
 
 			pill.MouseEnter:Connect(function()
-				utility.tween(pill.UIStroke, 0.25, {Color = Color3.fromRGB(30, 30, 30)}, quart, out)
+				utility.tween(pill.UIStroke, 0.25, { Color = Color3.fromRGB(30, 30, 30) }, quart, out)
 			end)
 			pill.MouseLeave:Connect(function()
-				utility.tween(pill.UIStroke, 0.3, {Color = Color3.fromRGB(25, 25, 25)}, quart, out)
+				utility.tween(pill.UIStroke, 0.3, { Color = Color3.fromRGB(25, 25, 25) }, quart, out)
 			end)
 			pill.MouseButton1Click:Connect(function()
-				if binding then return end
+				if binding then
+					return
+				end
 				binding = true
 				library.bindingToggle = true
 				show("...")
 				local listen
 				listen = userInputService.InputBegan:Connect(function(input)
-					if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+					if input.UserInputType ~= Enum.UserInputType.Keyboard then
+						return
+					end
 					listen:Disconnect()
 					binding = false
 					task.delay(0.1, function()
@@ -9985,7 +10870,7 @@ function library.new(config)
 				end
 			end
 
-			local item = {frame = holder}
+			local item = { frame = holder }
 			function item:remove()
 				holder:Destroy()
 			end
@@ -9999,18 +10884,23 @@ function library.new(config)
 			local fpsItem = config.fps and status:add("fps", "--", "right")
 			local pingItem = config.ping and status:add("ping", "--", "right")
 			local frames, elapsed = 0, 0
-			table.insert(library.connections, runService.Heartbeat:Connect(function(dt)
-				frames += 1
-				elapsed += dt
-				if elapsed < 0.5 then return end
-				if fpsItem then
-					fpsItem:set(math.floor(frames / elapsed + 0.5))
-				end
-				if pingItem then
-					pingItem:set(math.floor(player:GetNetworkPing() * 1000 + 0.5) .. "ms")
-				end
-				frames, elapsed = 0, 0
-			end))
+			table.insert(
+				library.connections,
+				runService.Heartbeat:Connect(function(dt)
+					frames += 1
+					elapsed += dt
+					if elapsed < 0.5 then
+						return
+					end
+					if fpsItem then
+						fpsItem:set(math.floor(frames / elapsed + 0.5))
+					end
+					if pingItem then
+						pingItem:set(math.floor(player:GetNetworkPing() * 1000 + 0.5) .. "ms")
+					end
+					frames, elapsed = 0, 0
+				end)
+			)
 		end
 
 		if config.bind then
@@ -10020,7 +10910,6 @@ function library.new(config)
 		window.statusBar = status
 		return status
 	end
-
 
 	--------------------------------------
 	-- tags ------------------------------
@@ -10039,7 +10928,7 @@ function library.new(config)
 			ZIndex = 1,
 			BackgroundColor3 = tagColor,
 			Size = UDim2.new(0, 40, 0, 14),
-			Parent = window.topbar.tags
+			Parent = window.topbar.tags,
 		}, {
 			utility.create("UICorner", {
 				Name = "UICorner",
@@ -10056,7 +10945,11 @@ function library.new(config)
 			}),
 			utility.create("TextLabel", {
 				Visible = true,
-				FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+				FontFace = Font.new(
+					"rbxasset://fonts/families/Roboto.json",
+					Enum.FontWeight.Bold,
+					Enum.FontStyle.Normal
+				),
 				TextColor3 = utility.contrast(tagColor),
 				ZIndex = 1,
 				Text = tagName,
@@ -10074,14 +10967,14 @@ function library.new(config)
 			}),
 			utility.create("UIShadow", {
 				Offset = UDim2.new(0, 0, 0, 0),
-				Transparency = .3,
+				Transparency = 0.3,
 				Name = "UIShadow",
 				BlurRadius = UDim.new(0, 5),
 				Color = tagColor,
 				ZIndex = 1,
 				Spread = UDim2.new(0.10000000149011612, 0, 0, 0),
 				Enabled = true,
-			})
+			}),
 		})
 
 		local label = tag:FindFirstChild("label")
@@ -10093,7 +10986,6 @@ function library.new(config)
 		table.insert(tags, tag)
 	end
 
-
 	--------------------------------------
 	-- search ----------------------------
 	--------------------------------------
@@ -10101,40 +10993,39 @@ function library.new(config)
 	local searchOpen = false
 	local searchWidth = 220
 	local currentResults = {}
-	local white = Color3.fromRGB(255,255,255)
-	local gray = Color3.fromRGB(100,100,100)
-	local accent = Color3.fromRGB(255,195,9)
+	local white = Color3.fromRGB(255, 255, 255)
+	local gray = Color3.fromRGB(100, 100, 100)
 	local medium = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
 	local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 
 	local searchResults = utility.create("Frame", {
 		Name = "searchResults",
-		BackgroundColor3 = Color3.fromRGB(15,15,15),
-		AnchorPoint = Vector2.new(1,0),
-		Position = UDim2.new(1,-12,0,54),
-		Size = UDim2.new(0,searchWidth + 40,0,0),
+		BackgroundColor3 = Color3.fromRGB(15, 15, 15),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 54),
+		Size = UDim2.new(0, searchWidth + 40, 0, 0),
 		ClipsDescendants = true,
 		Visible = false,
 		ZIndex = 60,
 		Parent = canvas,
 	}, {
 		utility.create("UICorner", {
-			CornerRadius = UDim.new(0,5),
+			CornerRadius = UDim.new(0, 5),
 		}),
 		utility.create("UIStroke", {
 			Name = "UIStroke",
-			Color = Color3.fromRGB(20,20,20),
+			Color = Color3.fromRGB(20, 20, 20),
 			Thickness = 1,
 			Transparency = 1,
 		}),
 		utility.create("UIShadow", {
-			Offset = UDim2.new(0,0,0,0),
+			Offset = UDim2.new(0, 0, 0, 0),
 			Transparency = 0,
 			Name = "UIShadow",
-			BlurRadius = UDim.new(0,15),
-			Color = Color3.fromRGB(0,0,0),
+			BlurRadius = UDim.new(0, 15),
+			Color = Color3.fromRGB(0, 0, 0),
 			ZIndex = 1,
-			Spread = UDim2.new(0,0,0,0),
+			Spread = UDim2.new(0, 0, 0, 0),
 			Enabled = true,
 		}),
 		utility.create("TextLabel", {
@@ -10144,8 +11035,8 @@ function library.new(config)
 			TextColor3 = white,
 			TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(12,0),
-			Size = UDim2.new(0.4,-12,0,34),
+			Position = UDim2.fromOffset(12, 0),
+			Size = UDim2.new(0.4, -12, 0, 34),
 			FontFace = medium,
 			ZIndex = 61,
 		}),
@@ -10156,38 +11047,38 @@ function library.new(config)
 			TextColor3 = gray,
 			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Right,
-			AnchorPoint = Vector2.new(1,0),
-			Position = UDim2.new(1,-12,0,0),
-			Size = UDim2.new(0.6,0,0,34),
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -12, 0, 0),
+			Size = UDim2.new(0.6, 0, 0, 34),
 			FontFace = regular,
 			ZIndex = 61,
 		}),
 		utility.create("Frame", {
 			Name = "divider",
-			BackgroundColor3 = Color3.fromRGB(20,20,20),
+			BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 			BorderSizePixel = 0,
-			Position = UDim2.new(0,0,0,34),
-			Size = UDim2.new(1,0,0,1),
+			Position = UDim2.new(0, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, 1),
 			ZIndex = 61,
 		}),
 		utility.create("Frame", {
 			Name = "list",
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0,0,0,35),
-			Size = UDim2.new(1,0,0,0),
+			Position = UDim2.new(0, 0, 0, 35),
+			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			ZIndex = 61,
 		}, {
 			utility.create("UIListLayout", {
-				Padding = UDim.new(0,5),
+				Padding = UDim.new(0, 5),
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 			}),
 			utility.create("UIPadding", {
-				PaddingTop = UDim.new(0,10),
-				PaddingBottom = UDim.new(0,10),
-				PaddingLeft = UDim.new(0,0),
-				PaddingRight = UDim.new(0,0),
+				PaddingTop = UDim.new(0, 10),
+				PaddingBottom = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, 0),
+				PaddingRight = UDim.new(0, 0),
 			}),
 		}),
 	})
@@ -10203,8 +11094,16 @@ function library.new(config)
 	local out = Enum.EasingDirection.Out
 
 	local function fitPanel()
-		if not panelShown then return end
-		utility.tween(searchResults, 0.4, {Size = UDim2.new(0,searchWidth + 40,0,35 + resultList.AbsoluteSize.Y)}, sine, out)
+		if not panelShown then
+			return
+		end
+		utility.tween(
+			searchResults,
+			0.4,
+			{ Size = UDim2.new(0, searchWidth + 40, 0, 35 + resultList.AbsoluteSize.Y) },
+			sine,
+			out
+		)
 	end
 
 	table.insert(library.connections, resultList:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPanel))
@@ -10222,26 +11121,32 @@ function library.new(config)
 	end
 
 	local function showPanel()
-		if panelShown then return end
+		if panelShown then
+			return
+		end
 		panelShown = true
 		if not searchResults.Visible then
-			searchResults.Size = UDim2.new(0,searchWidth + 40,0,0)
+			searchResults.Size = UDim2.new(0, searchWidth + 40, 0, 0)
 			searchResults.Visible = true
 		end
-		utility.tween(searchResults.UIStroke, 0.15, {Transparency = 0}, sine, out)
+		utility.tween(searchResults.UIStroke, 0.15, { Transparency = 0 }, sine, out)
 		fitPanel()
 	end
 
 	local function hidePanel()
-		if not panelShown then return end
+		if not panelShown then
+			return
+		end
 		panelShown = false
-		utility.tween(searchResults.UIStroke, 0.15, {Transparency = 1}, sine, out)
-		utility.tween(searchResults, 0.35, {Size = UDim2.new(0,searchWidth + 40,0,0)}, sine, out).Completed:Connect(function()
-			if not panelShown then
-				searchResults.Visible = false
-				clearRows()
-			end
-		end)
+		utility.tween(searchResults.UIStroke, 0.15, { Transparency = 1 }, sine, out)
+		utility
+			.tween(searchResults, 0.35, { Size = UDim2.new(0, searchWidth + 40, 0, 0) }, sine, out).Completed
+			:Connect(function()
+				if not panelShown then
+					searchResults.Visible = false
+					clearRows()
+				end
+			end)
 	end
 
 	local function escapeRich(text)
@@ -10260,20 +11165,24 @@ function library.new(config)
 			return escapeRich(text)
 		end
 		return escapeRich(string.sub(text, 1, start - 1))
-			.. '<font color="#' .. library.theme.accent:ToHex() .. '">' .. escapeRich(string.sub(text, start, finish)) .. "</font>"
+			.. '<font color="#'
+			.. library.theme.accent:ToHex()
+			.. '">'
+			.. escapeRich(string.sub(text, start, finish))
+			.. "</font>"
 			.. escapeRich(string.sub(text, finish + 1))
 	end
 
 	local function flash(frame)
 		local stroke = utility.create("UIStroke", {
-			Color = accent,
+			Color = library.theme.accent,
 			Thickness = 1.5,
 			Transparency = 0,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			Parent = frame,
 		})
 		task.delay(0.6, function()
-			utility.tween(stroke, 1.1, {Transparency = 1}, sine, out)
+			utility.tween(stroke, 1.1, { Transparency = 1 }, sine, out)
 			task.delay(0.85, function()
 				stroke:Destroy()
 			end)
@@ -10303,7 +11212,9 @@ function library.new(config)
 			window:openSettings()
 		end
 		window:selectTab(entry.tab)
-		if not entry.frame then return end
+		if not entry.frame then
+			return
+		end
 		local switched = false
 		local node = entry.frame.Parent
 		while node and node ~= entry.tab.list do
@@ -10316,15 +11227,15 @@ function library.new(config)
 		task.delay(switched and 0.5 or 0.05, function()
 			local list = entry.tab.list
 			local offset = entry.frame.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y - 14
-			utility.tween(list, 0.5, {CanvasPosition = Vector2.new(0, math.max(0, offset))}, sine, out)
+			utility.tween(list, 0.5, { CanvasPosition = Vector2.new(0, math.max(0, offset)) }, sine, out)
 			flash(entry.frame)
 		end)
 	end
 
 	local function setRow(row, active)
-		utility.tween(row.bar, 0.3, {Size = UDim2.new(0,2,0,active and 14 or 0)}, sine, out)
-		utility.tween(row.content, 0.35, {Position = UDim2.fromOffset(active and 6 or 0,0)}, sine, out)
-		utility.tween(row.content.kind, 0.3, {TextColor3 = active and white or gray}, sine, out)
+		utility.tween(row.bar, 0.3, { Size = UDim2.new(0, 2, 0, active and 14 or 0) }, sine, out)
+		utility.tween(row.content, 0.35, { Position = UDim2.fromOffset(active and 6 or 0, 0) }, sine, out)
+		utility.tween(row.content.kind, 0.3, { TextColor3 = active and white or gray }, sine, out)
 	end
 
 	local function setSelected(index)
@@ -10340,12 +11251,14 @@ function library.new(config)
 
 	local function fadeRow(row, delay)
 		task.delay(delay, function()
-			if not row.Parent then return end
-			utility.tween(row, 0.35, {BackgroundTransparency = 0}, sine, out)
-			utility.tween(row.UIStroke, 0.35, {Transparency = 0}, sine, out)
+			if not row.Parent then
+				return
+			end
+			utility.tween(row, 0.35, { BackgroundTransparency = 0 }, sine, out)
+			utility.tween(row.UIStroke, 0.35, { Transparency = 0 }, sine, out)
 			for _, label in row.content:GetChildren() do
 				if label:IsA("TextLabel") then
-					utility.tween(label, 0.35, {TextTransparency = 0}, sine, out)
+					utility.tween(label, 0.35, { TextTransparency = 0 }, sine, out)
 				end
 			end
 		end)
@@ -10354,18 +11267,18 @@ function library.new(config)
 	local function makeRow(entry)
 		local row = utility.create("Frame", {
 			Name = "result",
-			BackgroundColor3 = Color3.fromRGB(20,20,20),
+			BackgroundColor3 = Color3.fromRGB(20, 20, 20),
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1,-20,0,30),
+			Size = UDim2.new(1, -20, 0, 30),
 			ZIndex = 62,
 			Parent = resultList,
 		}, {
 			utility.create("UICorner", {
-				CornerRadius = UDim.new(0,5),
+				CornerRadius = UDim.new(0, 5),
 			}),
 			utility.create("UIStroke", {
 				Name = "UIStroke",
-				Color = Color3.fromRGB(25,25,25),
+				Color = Color3.fromRGB(25, 25, 25),
 				Thickness = 1,
 				Transparency = 1,
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
@@ -10374,7 +11287,7 @@ function library.new(config)
 			}),
 			utility.create("UIShadow", {
 				Offset = UDim2.new(0, 0, 0, 0),
-				Transparency = .65,
+				Transparency = 0.65,
 				Name = "UIShadow",
 				BlurRadius = UDim.new(0, 15),
 				Color = Color3.fromRGB(0, 0, 0),
@@ -10384,22 +11297,22 @@ function library.new(config)
 			}),
 			utility.create("Frame", {
 				Name = "bar",
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
-				AnchorPoint = Vector2.new(0,0.5),
-				Position = UDim2.new(0,6,0.5,0),
-				Size = UDim2.new(0,2,0,0),
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 6, 0.5, 0),
+				Size = UDim2.new(0, 2, 0, 0),
 				ZIndex = 63,
 			}, {
 				utility.create("UICorner", {
-					CornerRadius = UDim.new(1,0),
+					CornerRadius = UDim.new(1, 0),
 				}),
 			}),
 			utility.create("Frame", {
 				Name = "content",
 				BackgroundTransparency = 1,
-				Size = UDim2.new(1,0,1,0),
-				Position = UDim2.fromOffset(14,0),
+				Size = UDim2.new(1, 0, 1, 0),
+				Position = UDim2.fromOffset(14, 0),
 				ZIndex = 63,
 			}, {
 				utility.create("TextLabel", {
@@ -10412,23 +11325,25 @@ function library.new(config)
 					TextSize = 14,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextTruncate = Enum.TextTruncate.AtEnd,
-					AnchorPoint = Vector2.new(0,0.5),
-					Position = UDim2.new(0,10,0.5,0),
-					Size = UDim2.new(1,-130,0,14),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, 10, 0.5, 0),
+					Size = UDim2.new(1, -130, 0, 14),
 					FontFace = regular,
 					ZIndex = 64,
 				}),
 				utility.create("TextLabel", {
 					Name = "kind",
 					BackgroundTransparency = 1,
-					Text = entry.recent and "recent" or entry.kind == "tab" and "tab" or (entry.tab.name .. "  ·  " .. entry.kind),
+					Text = entry.recent and "recent"
+						or entry.kind == "tab" and "tab"
+						or (entry.tab.name .. "  ·  " .. entry.kind),
 					TextColor3 = gray,
 					TextTransparency = 1,
 					TextSize = 11,
 					TextXAlignment = Enum.TextXAlignment.Right,
-					AnchorPoint = Vector2.new(1,0.5),
-					Position = UDim2.new(1,-16,0.5,0),
-					Size = UDim2.new(0,110,0,14),
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -16, 0.5, 0),
+					Size = UDim2.new(0, 110, 0, 14),
 					TextTruncate = Enum.TextTruncate.AtEnd,
 					FontFace = regular,
 					ZIndex = 64,
@@ -10444,7 +11359,10 @@ function library.new(config)
 		end)
 
 		row.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
 				jumpTo(entry)
 			end
 		end)
@@ -10460,13 +11378,13 @@ function library.new(config)
 			TextColor3 = gray,
 			TextTransparency = 1,
 			TextSize = 12,
-			Size = UDim2.new(1,0,0,24),
+			Size = UDim2.new(1, 0, 0, 24),
 			LayoutOrder = order,
 			FontFace = regular,
 			ZIndex = 62,
 			Parent = resultList,
 		})
-		utility.tween(label, 0.4, {TextTransparency = 0}, sine, out)
+		utility.tween(label, 0.4, { TextTransparency = 0 }, sine, out)
 		table.insert(extraRows, label)
 	end
 
@@ -10484,18 +11402,25 @@ function library.new(config)
 				return
 			end
 			for _, text in recentSearches do
-				recentEntries[text] = recentEntries[text] or {recent = true, title = text, kind = "recent", description = ""}
+				recentEntries[text] = recentEntries[text]
+					or { recent = true, title = text, kind = "recent", description = "" }
 				table.insert(currentResults, recentEntries[text])
 			end
 		end
 		for _, tab in (recentMode and {} or tabs) do
 			if string.find(string.lower(tab.name), query, 1, true) then
-				tabEntries[tab] = tabEntries[tab] or {tab = tab, title = tab.name, kind = "tab", description = ""}
+				tabEntries[tab] = tabEntries[tab] or { tab = tab, title = tab.name, kind = "tab", description = "" }
 				table.insert(currentResults, tabEntries[tab])
 			end
 		end
 		for _, entry in (recentMode and {} or searchIndex) do
-			if entry.frame.Parent and (string.find(string.lower(entry.title), query, 1, true) or string.find(string.lower(entry.description), query, 1, true)) then
+			if
+				entry.frame.Parent
+				and (
+					string.find(string.lower(entry.title), query, 1, true)
+					or string.find(string.lower(entry.description), query, 1, true)
+				)
+			then
 				table.insert(currentResults, entry)
 			end
 		end
@@ -10530,20 +11455,23 @@ function library.new(config)
 		elseif #currentResults > limit then
 			infoRow("+" .. (#currentResults - limit) .. " others", limit + 1)
 		end
-		searchResults.count.Text = recentMode and "recent searches" or (#currentResults == 1 and "1 result" or (#currentResults .. " results"))
+		searchResults.count.Text = recentMode and "recent searches"
+			or (#currentResults == 1 and "1 result" or (#currentResults .. " results"))
 		setSelected(1)
 		showPanel()
 	end
 
 	function window:openSearch()
-		if searchOpen then return end
+		if searchOpen then
+			return
+		end
 		searchOpen = true
 		local bar = topbar.searchBar
 		topbar.nav.search:SetAttribute("open", true)
 		bar.Visible = true
-		bar.Size = UDim2.new(0,0,0,30)
-		utility.tween(bar, 0.4, {Size = UDim2.new(0,searchWidth,0,30)}, sine, out)
-		utility.tween(topbar.nav.search.icon, 0.4, {ImageColor3 = white}, sine, out)
+		bar.Size = UDim2.new(0, 0, 0, 30)
+		utility.tween(bar, 0.4, { Size = UDim2.new(0, searchWidth, 0, 30) }, sine, out)
+		utility.tween(topbar.nav.search.icon, 0.4, { ImageColor3 = white }, sine, out)
 		task.delay(0.05, function()
 			topbar.searchBox:CaptureFocus()
 		end)
@@ -10555,14 +11483,16 @@ function library.new(config)
 	end
 
 	function window:closeSearch()
-		if not searchOpen then return end
+		if not searchOpen then
+			return
+		end
 		searchOpen = false
 		topbar.nav.search:SetAttribute("open", nil)
 		topbar.searchBox:ReleaseFocus()
 		topbar.searchBox.Text = ""
 		hidePanel()
-		utility.tween(topbar.nav.search.icon, 0.4, {ImageColor3 = gray}, sine, out)
-		utility.tween(topbar.searchBar, 0.35, {Size = UDim2.new(0,0,0,30)}, sine, out).Completed:Connect(function()
+		utility.tween(topbar.nav.search.icon, 0.4, { ImageColor3 = gray }, sine, out)
+		utility.tween(topbar.searchBar, 0.35, { Size = UDim2.new(0, 0, 0, 30) }, sine, out).Completed:Connect(function()
 			if not searchOpen then
 				topbar.searchBar.Visible = false
 			end
@@ -10596,8 +11526,14 @@ function library.new(config)
 	end)
 
 	userInputService.InputBegan:Connect(function(input)
-		if input.KeyCode == Enum.KeyCode.F and window.isOpen
-			and (userInputService:IsKeyDown(Enum.KeyCode.LeftControl) or userInputService:IsKeyDown(Enum.KeyCode.RightControl)) then
+		if
+			input.KeyCode == Enum.KeyCode.F
+			and window.isOpen
+			and (
+				userInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+				or userInputService:IsKeyDown(Enum.KeyCode.RightControl)
+			)
+		then
 			window:openSearch()
 		elseif input.KeyCode == Enum.KeyCode.Escape and searchOpen then
 			window:closeSearch()
@@ -10607,7 +11543,6 @@ function library.new(config)
 			setSelected(selectedIndex - 1)
 		end
 	end)
-
 
 	--------------------------------------
 	-- bell ------------------------------
@@ -10626,7 +11561,7 @@ function library.new(config)
 		ZIndex = 15,
 		Parent = nav,
 	}, {
-		utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+		utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
 		utility.create("ImageLabel", {
 			Name = "icon",
 			BackgroundTransparency = 1,
@@ -10643,17 +11578,16 @@ function library.new(config)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 6, 0.5, -6),
 			Size = UDim2.fromOffset(6, 6),
-			BackgroundColor3 = accent,
+			BackgroundColor3 = library.theme.accent,
 			BorderSizePixel = 0,
 			Visible = false,
 			ZIndex = 16,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-			utility.create("UIScale", {Name = "scale", Scale = 0}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			utility.create("UIScale", { Name = "scale", Scale = 0 }),
 		}),
 	})
 	local bellBase = bell.Position
-
 
 	--------------------------------------
 	-- breadcrumb ------------------------
@@ -10679,7 +11613,9 @@ function library.new(config)
 	local crumbHidden = false
 
 	local function crumbText()
-		if not currentTab then return "" end
+		if not currentTab then
+			return ""
+		end
 		local text = '<font color="#646464">' .. currentTab.name .. "</font>"
 		if currentTab.activeSub then
 			text ..= '<font color="#3C3C3C">  ›  </font><font color="#C8C8C8">' .. currentTab.activeSub .. "</font>"
@@ -10689,19 +11625,35 @@ function library.new(config)
 
 	local function updateCrumb()
 		local text = crumbText()
-		if text == crumb.Text then return end
+		if text == crumb.Text then
+			return
+		end
 		crumbToken += 1
 		local token = crumbToken
 		if crumb.Text == "" then
 			crumb.Text = text
 			return
 		end
-		utility.tween(crumb, 0.15, {TextTransparency = 1, Position = crumbBase + UDim2.fromOffset(0, -5)}, quart, Enum.EasingDirection.In)
+		utility.tween(
+			crumb,
+			0.15,
+			{ TextTransparency = 1, Position = crumbBase + UDim2.fromOffset(0, -5) },
+			quart,
+			Enum.EasingDirection.In
+		)
 		task.delay(0.15, function()
-			if token ~= crumbToken then return end
+			if token ~= crumbToken then
+				return
+			end
 			crumb.Text = text
 			crumb.Position = crumbBase + UDim2.fromOffset(0, 5)
-			utility.tween(crumb, 0.35, {TextTransparency = crumbHidden and 1 or 0, Position = crumbBase}, quart, easeOut)
+			utility.tween(
+				crumb,
+				0.35,
+				{ TextTransparency = crumbHidden and 1 or 0, Position = crumbBase },
+				quart,
+				easeOut
+			)
 		end)
 	end
 	window.updateCrumb = updateCrumb
@@ -10711,7 +11663,6 @@ function library.new(config)
 		baseSelectTab(self, target)
 		updateCrumb()
 	end
-
 
 	--------------------------------------
 	-- notification feed -----------------
@@ -10744,8 +11695,17 @@ function library.new(config)
 			Spread = UDim2.new(0, 0, 0, 0),
 			Enabled = true,
 		}),
-		utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-		utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(20, 20, 20), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+		utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+		utility.create(
+			"UIStroke",
+			{
+				Name = "UIStroke",
+				Color = Color3.fromRGB(20, 20, 20),
+				Thickness = 1,
+				Transparency = 1,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}
+		),
 		utility.create("TextLabel", {
 			Name = "header",
 			BackgroundTransparency = 1,
@@ -10794,15 +11754,29 @@ function library.new(config)
 		ZIndex = 61,
 		Parent = panel,
 	}, {
-		utility.create("UIListLayout", {Name = "UIListLayout", Padding = UDim.new(0, 5), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder}),
-		utility.create("UIPadding", {PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8)}),
+		utility.create(
+			"UIListLayout",
+			{
+				Name = "UIListLayout",
+				Padding = UDim.new(0, 5),
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}
+		),
+		utility.create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }),
 	})
 
 	local function ago(stamp)
 		local seconds = math.floor(os.clock() - stamp)
-		if seconds < 5 then return "now" end
-		if seconds < 60 then return seconds .. "s" end
-		if seconds < 3600 then return math.floor(seconds / 60) .. "m" end
+		if seconds < 5 then
+			return "now"
+		end
+		if seconds < 60 then
+			return seconds .. "s"
+		end
+		if seconds < 3600 then
+			return math.floor(seconds / 60) .. "m"
+		end
 		return math.floor(seconds / 3600) .. "h"
 	end
 
@@ -10844,8 +11818,17 @@ function library.new(config)
 				ZIndex = 62,
 				Parent = feed,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = animate and 1 or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						Transparency = animate and 1 or 0,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
 				utility.create("Frame", {
 					Name = "bar",
 					AnchorPoint = Vector2.new(0, 0.5),
@@ -10856,7 +11839,7 @@ function library.new(config)
 					BorderSizePixel = 0,
 					ZIndex = 63,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+					utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 				}),
 				utility.create("TextLabel", {
 					Name = "title",
@@ -10904,12 +11887,14 @@ function library.new(config)
 			})
 			if animate then
 				task.delay(0.06 + (index - 1) * 0.04, function()
-					if not row.Parent then return end
-					utility.tween(row, 0.35, {BackgroundTransparency = 0}, quart, easeOut)
-					utility.tween(row.UIStroke, 0.35, {Transparency = 0}, quart, easeOut)
-					utility.tween(row.bar, 0.35, {BackgroundTransparency = 0}, quart, easeOut)
-					for _, name in {"title", "body", "time"} do
-						utility.tween(row[name], 0.35, {TextTransparency = 0}, quart, easeOut)
+					if not row.Parent then
+						return
+					end
+					utility.tween(row, 0.35, { BackgroundTransparency = 0 }, quart, easeOut)
+					utility.tween(row.UIStroke, 0.35, { Transparency = 0 }, quart, easeOut)
+					utility.tween(row.bar, 0.35, { BackgroundTransparency = 0 }, quart, easeOut)
+					for _, name in { "title", "body", "time" } do
+						utility.tween(row[name], 0.35, { TextTransparency = 0 }, quart, easeOut)
 					end
 				end)
 			end
@@ -10920,9 +11905,9 @@ function library.new(config)
 		local dot = bell.dot
 		if visible then
 			dot.Visible = true
-			utility.tween(dot.scale, 0.4, {Scale = 1}, quart, easeOut)
+			utility.tween(dot.scale, 0.4, { Scale = 1 }, quart, easeOut)
 		else
-			utility.tween(dot.scale, 0.25, {Scale = 0}, quart, easeOut)
+			utility.tween(dot.scale, 0.25, { Scale = 0 }, quart, easeOut)
 			task.delay(0.26, function()
 				if unread == 0 then
 					dot.Visible = false
@@ -10934,13 +11919,21 @@ function library.new(config)
 	local function fitPanel(time)
 		task.defer(function()
 			if panelOpen then
-				utility.tween(panel, time or 0.3, {Size = UDim2.fromOffset(panelWidth, panelHeight())}, quart, easeOut)
+				utility.tween(
+					panel,
+					time or 0.3,
+					{ Size = UDim2.fromOffset(panelWidth, panelHeight()) },
+					quart,
+					easeOut
+				)
 			end
 		end)
 	end
 
 	local function openPanel()
-		if panelOpen then return end
+		if panelOpen then
+			return
+		end
 		panelOpen = true
 		panelToken += 1
 		if searchOpen then
@@ -10953,19 +11946,21 @@ function library.new(config)
 		rebuildFeed(true)
 		unread = 0
 		setDot(false)
-		utility.tween(panel.UIStroke, 0.2, {Transparency = 0}, quart, easeOut)
-		utility.tween(bell.icon, 0.3, {ImageColor3 = white}, quart, easeOut)
+		utility.tween(panel.UIStroke, 0.2, { Transparency = 0 }, quart, easeOut)
+		utility.tween(bell.icon, 0.3, { ImageColor3 = white }, quart, easeOut)
 		fitPanel(0.45)
 	end
 
 	local function closePanel()
-		if not panelOpen then return end
+		if not panelOpen then
+			return
+		end
 		panelOpen = false
 		panelToken += 1
 		local token = panelToken
-		utility.tween(panel, 0.3, {Size = UDim2.fromOffset(panelWidth, 0)}, quart, easeOut)
-		utility.tween(panel.UIStroke, 0.25, {Transparency = 1}, quart, easeOut)
-		utility.tween(bell.icon, 0.3, {ImageColor3 = gray}, quart, easeOut)
+		utility.tween(panel, 0.3, { Size = UDim2.fromOffset(panelWidth, 0) }, quart, easeOut)
+		utility.tween(panel.UIStroke, 0.25, { Transparency = 1 }, quart, easeOut)
+		utility.tween(bell.icon, 0.3, { ImageColor3 = gray }, quart, easeOut)
 		task.delay(0.32, function()
 			if token == panelToken then
 				panel.Visible = false
@@ -10989,7 +11984,14 @@ function library.new(config)
 			entry.count += 1
 			entry.time = os.clock()
 		else
-			entry = {title = tostring(config.title or "notification"), body = tostring(config.body or ""), kind = kind, key = key, count = 1, time = os.clock()}
+			entry = {
+				title = tostring(config.title or "notification"),
+				body = tostring(config.body or ""),
+				kind = kind,
+				key = key,
+				count = 1,
+				time = os.clock(),
+			}
 		end
 		table.insert(history, 1, entry)
 		while #history > 30 do
@@ -11011,10 +12013,10 @@ function library.new(config)
 	end
 
 	panel.clear.MouseEnter:Connect(function()
-		utility.tween(panel.clear, 0.25, {TextColor3 = white}, quart, easeOut)
+		utility.tween(panel.clear, 0.25, { TextColor3 = white }, quart, easeOut)
 	end)
 	panel.clear.MouseLeave:Connect(function()
-		utility.tween(panel.clear, 0.3, {TextColor3 = gray}, quart, easeOut)
+		utility.tween(panel.clear, 0.3, { TextColor3 = gray }, quart, easeOut)
 	end)
 	panel.clear.MouseButton1Click:Connect(function()
 		table.clear(history)
@@ -11023,11 +12025,13 @@ function library.new(config)
 	end)
 
 	bell.MouseEnter:Connect(function()
-		utility.tween(bell.icon, 0.5, {ImageColor3 = white})
+		utility.tween(bell.icon, 0.5, { ImageColor3 = white })
 	end)
 	bell.MouseLeave:Connect(function()
-		if panelOpen then return end
-		utility.tween(bell.icon, 0.5, {ImageColor3 = gray})
+		if panelOpen then
+			return
+		end
+		utility.tween(bell.icon, 0.5, { ImageColor3 = gray })
 	end)
 	bell.MouseButton1Click:Connect(function()
 		if panelOpen then
@@ -11037,31 +12041,50 @@ function library.new(config)
 		end
 	end)
 
-	table.insert(library.connections, userInputService.InputBegan:Connect(function(input)
-		if not panelOpen then return end
-		if input.KeyCode == Enum.KeyCode.Escape then
-			closePanel()
-			return
-		end
-		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
-		local point = Vector2.new(input.Position.X, input.Position.Y)
-		local function inside(gui)
-			local position, size = gui.AbsolutePosition, gui.AbsoluteSize
-			return point.X >= position.X and point.X <= position.X + size.X and point.Y >= position.Y and point.Y <= position.Y + size.Y
-		end
-		if not inside(panel) and not inside(bell) then
-			closePanel()
-		end
-	end))
+	table.insert(
+		library.connections,
+		userInputService.InputBegan:Connect(function(input)
+			if not panelOpen then
+				return
+			end
+			if input.KeyCode == Enum.KeyCode.Escape then
+				closePanel()
+				return
+			end
+			if
+				input.UserInputType ~= Enum.UserInputType.MouseButton1
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
+			local point = Vector2.new(input.Position.X, input.Position.Y)
+			local function inside(gui)
+				local position, size = gui.AbsolutePosition, gui.AbsoluteSize
+				return point.X >= position.X
+					and point.X <= position.X + size.X
+					and point.Y >= position.Y
+					and point.Y <= position.Y + size.Y
+			end
+			if not inside(panel) and not inside(bell) then
+				closePanel()
+			end
+		end)
+	)
 
 	local function shiftNav(open)
 		local offset = open and -(searchWidth + 8) or 0
 		crumbHidden = open
-		utility.tween(bell, 0.4, {Position = bellBase + UDim2.fromOffset(offset, 0)}, quart, easeOut)
+		utility.tween(bell, 0.4, { Position = bellBase + UDim2.fromOffset(offset, 0) }, quart, easeOut)
 		if window.gearButton then
-			utility.tween(window.gearButton, 0.4, {Position = window.gearBase + UDim2.fromOffset(offset, 0)}, quart, easeOut)
+			utility.tween(
+				window.gearButton,
+				0.4,
+				{ Position = window.gearBase + UDim2.fromOffset(offset, 0) },
+				quart,
+				easeOut
+			)
 		end
-		utility.tween(crumb, 0.3, {TextTransparency = open and 1 or 0}, quart, easeOut)
+		utility.tween(crumb, 0.3, { TextTransparency = open and 1 or 0 }, quart, easeOut)
 		if open then
 			closePanel()
 		end
@@ -11082,7 +12105,6 @@ function library.new(config)
 			shiftNav(false)
 		end
 	end
-
 
 	--------------------------------------
 	-- settings drawer -------------------
@@ -11107,7 +12129,7 @@ function library.new(config)
 			ZIndex = 15,
 			Parent = nav,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
 			utility.create("ImageLabel", {
 				Name = "icon",
 				BackgroundTransparency = 1,
@@ -11149,8 +12171,16 @@ function library.new(config)
 			ZIndex = 71,
 			Parent = shade,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 12)}),
-			utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(20, 20, 20), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			utility.create(
+				"UIStroke",
+				{
+					Name = "UIStroke",
+					Color = Color3.fromRGB(20, 20, 20),
+					Thickness = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}
+			),
 			utility.create("UIShadow", {
 				Name = "UIShadow",
 				Offset = UDim2.new(0, 0, 0, 0),
@@ -11203,7 +12233,11 @@ function library.new(config)
 			Parent = drawer,
 		})
 
-		local settingsTab = window:createTab({name = settingsConfig.title or "settings", icon = "rbxassetid://10734950309", order = 100000})
+		local settingsTab = window:createTab({
+			name = settingsConfig.title or "settings",
+			icon = "rbxassetid://10734950309",
+			order = 100000,
+		})
 		settingsTab.isDrawer = true
 		local index = table.find(tabs, settingsTab)
 		if index then
@@ -11225,7 +12259,9 @@ function library.new(config)
 		local open = false
 		local token = 0
 		local function setOpen(state)
-			if state == open then return end
+			if state == open then
+				return
+			end
 			open = state
 			token += 1
 			local mine = token
@@ -11239,10 +12275,10 @@ function library.new(config)
 				end
 				shade.Visible = true
 				library.modalFrame = shade
-				utility.tween(shade, 0.3, {BackgroundTransparency = 0.5}, quart, out)
-				utility.tween(drawer, 0.45, {Position = UDim2.new(1, -8, 0, 8)}, quart, out)
-				utility.tween(gear.icon, 0.3, {ImageColor3 = white}, quart, out)
-				utility.tween(gear.icon, 0.45, {Rotation = 90}, quart, out)
+				utility.tween(shade, 0.3, { BackgroundTransparency = 0.5 }, quart, out)
+				utility.tween(drawer, 0.45, { Position = UDim2.new(1, -8, 0, 8) }, quart, out)
+				utility.tween(gear.icon, 0.3, { ImageColor3 = white }, quart, out)
+				utility.tween(gear.icon, 0.45, { Rotation = 90 }, quart, out)
 				playEntrance(settingsTab)
 			else
 				if library.modalFrame == shade then
@@ -11251,10 +12287,16 @@ function library.new(config)
 				if library.closePopup then
 					library.closePopup()
 				end
-				utility.tween(shade, 0.3, {BackgroundTransparency = 1}, quart, out)
-				utility.tween(drawer, 0.35, {Position = UDim2.new(1, width + 20, 0, 8)}, quart, Enum.EasingDirection.In)
-				utility.tween(gear.icon, 0.3, {ImageColor3 = gray}, quart, out)
-				utility.tween(gear.icon, 0.45, {Rotation = 0}, quart, out)
+				utility.tween(shade, 0.3, { BackgroundTransparency = 1 }, quart, out)
+				utility.tween(
+					drawer,
+					0.35,
+					{ Position = UDim2.new(1, width + 20, 0, 8) },
+					quart,
+					Enum.EasingDirection.In
+				)
+				utility.tween(gear.icon, 0.3, { ImageColor3 = gray }, quart, out)
+				utility.tween(gear.icon, 0.45, { Rotation = 0 }, quart, out)
 				task.delay(0.35, function()
 					if mine == token then
 						shade.Visible = false
@@ -11275,40 +12317,53 @@ function library.new(config)
 		end
 
 		gear.MouseEnter:Connect(function()
-			utility.tween(gear.icon, 0.5, {ImageColor3 = white})
+			utility.tween(gear.icon, 0.5, { ImageColor3 = white })
 		end)
 		gear.MouseLeave:Connect(function()
-			if open then return end
-			utility.tween(gear.icon, 0.5, {ImageColor3 = gray})
+			if open then
+				return
+			end
+			utility.tween(gear.icon, 0.5, { ImageColor3 = gray })
 		end)
 		gear.MouseButton1Click:Connect(function()
 			setOpen(not open)
 		end)
 		closeButton.MouseEnter:Connect(function()
-			utility.tween(closeButton, 0.3, {ImageColor3 = white})
+			utility.tween(closeButton, 0.3, { ImageColor3 = white })
 		end)
 		closeButton.MouseLeave:Connect(function()
-			utility.tween(closeButton, 0.3, {ImageColor3 = gray})
+			utility.tween(closeButton, 0.3, { ImageColor3 = gray })
 		end)
 		closeButton.MouseButton1Click:Connect(function()
 			setOpen(false)
 		end)
 		shade.InputBegan:Connect(function(input)
-			if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+			if
+				input.UserInputType ~= Enum.UserInputType.MouseButton1
+				and input.UserInputType ~= Enum.UserInputType.Touch
+			then
+				return
+			end
 			local spot, area = drawer.AbsolutePosition, drawer.AbsoluteSize
 			local x, y = input.Position.X, input.Position.Y
-			if x >= spot.X and x <= spot.X + area.X and y >= spot.Y and y <= spot.Y + area.Y then return end
-			if library.popupFrame or library.isDialogOpen then return end
+			if x >= spot.X and x <= spot.X + area.X and y >= spot.Y and y <= spot.Y + area.Y then
+				return
+			end
+			if library.popupFrame or library.isDialogOpen then
+				return
+			end
 			setOpen(false)
 		end)
-		table.insert(library.connections, userInputService.InputBegan:Connect(function(input)
-			if open and input.KeyCode == Enum.KeyCode.Escape and not library.isDialogOpen then
-				setOpen(false)
-			end
-		end))
+		table.insert(
+			library.connections,
+			userInputService.InputBegan:Connect(function(input)
+				if open and input.KeyCode == Enum.KeyCode.Escape and not library.isDialogOpen then
+					setOpen(false)
+				end
+			end)
+		)
 
 		local drawerDialog = builder.dialog(shade)
-
 
 		--------------------------------------
 		-- fake filesystem -------------------
@@ -11319,7 +12374,9 @@ function library.new(config)
 			local fakeFiles = {}
 
 			local function normalizePath(path)
-				if not path or path == "" then return "" end
+				if not path or path == "" then
+					return ""
+				end
 				path = tostring(path):gsub("\\", "/")
 				path = path:gsub("^/+", "")
 				path = path:gsub("/+$", "")
@@ -11332,7 +12389,9 @@ function library.new(config)
 
 			makefolder = function(path)
 				path = normalizePath(path)
-				if path == "" then return end
+				if path == "" then
+					return
+				end
 				local current = ""
 				for part in path:gmatch("[^/]+") do
 					current = (current == "") and part or (current .. "/" .. part)
@@ -11367,7 +12426,9 @@ function library.new(config)
 				local prefix = (path == "") and "" or (path .. "/")
 
 				local function isDirectChild(itemPath)
-					if itemPath == path or itemPath == "" then return false end
+					if itemPath == path or itemPath == "" then
+						return false
+					end
 					if string.sub(itemPath, 1, #prefix) == prefix then
 						local remainder = string.sub(itemPath, #prefix + 1)
 						return not remainder:find("/")
@@ -11391,13 +12452,11 @@ function library.new(config)
 			end
 		end
 
-
 		--------------------------------------
 		-- config ----------------------------
 		--------------------------------------
 
 		function settingsTab:createConfig(options)
-
 			options = options or {}
 			local medium = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
 			local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular)
@@ -11416,7 +12475,8 @@ function library.new(config)
 			local secondRowY = firstRowY + controlHeight + gap
 			local total = secondRowY + controlHeight + pad
 
-			local holder = settingsTab:createCustom({name = "config", title = options.title or "configuration", height = total})
+			local holder =
+				settingsTab:createCustom({ name = "config", title = options.title or "configuration", height = total })
 
 			local card = utility.create("Frame", {
 				Name = "card",
@@ -11425,7 +12485,7 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = holder.frame,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
 			})
 
 			utility.create("TextLabel", {
@@ -11465,9 +12525,29 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = card,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 6)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-				utility.create("UIShadow", {Name = "UIShadow", Offset = UDim2.new(0, 0, 0, 0), Transparency = 0.65, BlurRadius = UDim.new(0, 15), Color = Color3.fromRGB(0, 0, 0), ZIndex = 1, Spread = UDim2.new(0, 0, 0, 0), Enabled = true}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 6) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
+				utility.create(
+					"UIShadow",
+					{
+						Name = "UIShadow",
+						Offset = UDim2.new(0, 0, 0, 0),
+						Transparency = 0.65,
+						BlurRadius = UDim.new(0, 15),
+						Color = Color3.fromRGB(0, 0, 0),
+						ZIndex = 1,
+						Spread = UDim2.new(0, 0, 0, 0),
+						Enabled = true,
+					}
+				),
 			})
 
 			local list = utility.create("ScrollingFrame", {
@@ -11484,8 +12564,19 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = container,
 			}, {
-				utility.create("UIListLayout", {Name = "layout", SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5)}),
-				utility.create("UIPadding", {PaddingTop = UDim.new(0, 1), PaddingBottom = UDim.new(0, 1), PaddingLeft = UDim.new(0, 1), PaddingRight = UDim.new(0, 6)}),
+				utility.create(
+					"UIListLayout",
+					{ Name = "layout", SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }
+				),
+				utility.create(
+					"UIPadding",
+					{
+						PaddingTop = UDim.new(0, 1),
+						PaddingBottom = UDim.new(0, 1),
+						PaddingLeft = UDim.new(0, 1),
+						PaddingRight = UDim.new(0, 6),
+					}
+				),
 			})
 
 			local empty = utility.create("TextLabel", {
@@ -11517,10 +12608,30 @@ function library.new(config)
 				ZIndex = 11,
 				Parent = card,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-				utility.create("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8)}),
-				utility.create("UIShadow", {Name = "UIShadow", Offset = UDim2.new(0, 0, 0, 0), Transparency = 0.65, BlurRadius = UDim.new(0, 15), Color = Color3.fromRGB(0, 0, 0), ZIndex = 1, Spread = UDim2.new(0, 0, 0, 0), Enabled = true}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
+				utility.create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+				utility.create(
+					"UIShadow",
+					{
+						Name = "UIShadow",
+						Offset = UDim2.new(0, 0, 0, 0),
+						Transparency = 0.65,
+						BlurRadius = UDim.new(0, 15),
+						Color = Color3.fromRGB(0, 0, 0),
+						ZIndex = 1,
+						Spread = UDim2.new(0, 0, 0, 0),
+						Enabled = true,
+					}
+				),
 			})
 
 			local function makeButton(text, right, y)
@@ -11534,9 +12645,29 @@ function library.new(config)
 					ZIndex = 11,
 					Parent = card,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-					utility.create("UIShadow", {Name = "UIShadow", Offset = UDim2.new(0, 0, 0, 0), Transparency = 0.65, BlurRadius = UDim.new(0, 15), Color = Color3.fromRGB(0, 0, 0), ZIndex = 1, Spread = UDim2.new(0, 0, 0, 0), Enabled = true}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = Color3.fromRGB(25, 25, 25),
+							Thickness = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}
+					),
+					utility.create(
+						"UIShadow",
+						{
+							Name = "UIShadow",
+							Offset = UDim2.new(0, 0, 0, 0),
+							Transparency = 0.65,
+							BlurRadius = UDim.new(0, 15),
+							Color = Color3.fromRGB(0, 0, 0),
+							ZIndex = 1,
+							Spread = UDim2.new(0, 0, 0, 0),
+							Enabled = true,
+						}
+					),
 					utility.create("TextLabel", {
 						Name = "label",
 						BackgroundTransparency = 1,
@@ -11565,7 +12696,7 @@ function library.new(config)
 				container = container,
 				list = list,
 				nameBox = nameBox,
-				buttons = {create = createButton, delete = deleteButton, load = loadButton, save = saveButton},
+				buttons = { create = createButton, delete = deleteButton, load = loadButton, save = saveButton },
 			}
 
 			local function recount()
@@ -11574,15 +12705,15 @@ function library.new(config)
 					total += 1
 				end
 				countLabel.Text = total == 1 and "1 config" or (total .. " configs")
-				utility.tween(empty, 0.3, {TextTransparency = total == 0 and 0 or 1}, quart, out)
+				utility.tween(empty, 0.3, { TextTransparency = total == 0 and 0 or 1 }, quart, out)
 			end
 
 			local function paint(row)
 				local on = row.Name == picked
 				local hovered = row:GetAttribute("hovered")
 				local x = 14 + (on and 6 or 0) + (hovered and 4 or 0)
-				utility.tween(row.label, 0.35, {Position = UDim2.new(0, x, 0, 0)}, quart, out)
-				utility.tween(row.bar, 0.35, {Size = UDim2.new(0, 2, 0, on and 16 or 0)}, quart, out)
+				utility.tween(row.label, 0.35, { Position = UDim2.new(0, x, 0, 0) }, quart, out)
+				utility.tween(row.bar, 0.35, { Size = UDim2.new(0, 2, 0, on and 16 or 0) }, quart, out)
 			end
 
 			function object:select(name)
@@ -11609,7 +12740,9 @@ function library.new(config)
 
 			function object:add(name)
 				name = tostring(name)
-				if name == "" or rows[name] then return end
+				if name == "" or rows[name] then
+					return
+				end
 				count += 1
 				local row = utility.create("TextButton", {
 					Name = name,
@@ -11621,9 +12754,29 @@ function library.new(config)
 					ZIndex = 10,
 					Parent = list,
 				}, {
-					utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-					utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(30, 30, 30), Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-					utility.create("UIShadow", {Name = "UIShadow", Offset = UDim2.new(0, 0, 0, 0), Transparency = 0.65, BlurRadius = UDim.new(0, 15), Color = Color3.fromRGB(0, 0, 0), ZIndex = 1, Spread = UDim2.new(0, 0, 0, 0), Enabled = true}),
+					utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+					utility.create(
+						"UIStroke",
+						{
+							Name = "UIStroke",
+							Color = Color3.fromRGB(30, 30, 30),
+							Thickness = 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}
+					),
+					utility.create(
+						"UIShadow",
+						{
+							Name = "UIShadow",
+							Offset = UDim2.new(0, 0, 0, 0),
+							Transparency = 0.65,
+							BlurRadius = UDim.new(0, 15),
+							Color = Color3.fromRGB(0, 0, 0),
+							ZIndex = 1,
+							Spread = UDim2.new(0, 0, 0, 0),
+							Enabled = true,
+						}
+					),
 					utility.create("Frame", {
 						Name = "bar",
 						AnchorPoint = Vector2.new(0, 0.5),
@@ -11633,7 +12786,7 @@ function library.new(config)
 						BorderSizePixel = 0,
 						ZIndex = 11,
 					}, {
-						utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+						utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 					}),
 					utility.create("TextLabel", {
 						Name = "label",
@@ -11666,7 +12819,9 @@ function library.new(config)
 
 			function object:remove(name)
 				local row = rows[name]
-				if not row then return end
+				if not row then
+					return
+				end
 				rows[name] = nil
 				row:Destroy()
 				if picked == name then
@@ -11689,9 +12844,13 @@ function library.new(config)
 			end
 
 			local function sanitizeName(name)
-				if type(name) ~= "string" then return nil end
+				if type(name) ~= "string" then
+					return nil
+				end
 				local clean = name:gsub('[<>:"/\\|%?%*]', ""):match("^%s*(.-)%s*$")
-				if not clean or clean == "" then return nil end
+				if not clean or clean == "" then
+					return nil
+				end
 				return clean
 			end
 
@@ -11711,7 +12870,7 @@ function library.new(config)
 				local cleanName = sanitizeName(name)
 				if not cleanName then
 					if not quiet then
-						library:notify({title = "config", body = "invalid config name", type = "error"})
+						library:notify({ title = "config", body = "invalid config name", type = "error" })
 					end
 					return false, "invalid config name"
 				end
@@ -11724,7 +12883,7 @@ function library.new(config)
 				local success, encoded = pcall(httpService.JSONEncode, httpService, data)
 				if not success then
 					if not quiet then
-						library:notify({title = "config", body = "failed to encode config", type = "error"})
+						library:notify({ title = "config", body = "failed to encode config", type = "error" })
 					end
 					return false, "failed to encode config"
 				end
@@ -11732,7 +12891,7 @@ function library.new(config)
 				local ok = pcall(writefile, getPath(cleanName), encoded)
 				if not ok then
 					if not quiet then
-						library:notify({title = "config", body = "failed to save config", type = "error"})
+						library:notify({ title = "config", body = "failed to save config", type = "error" })
 					end
 					return false, "failed to save config"
 				end
@@ -11742,14 +12901,22 @@ function library.new(config)
 
 			local function fileListed(name)
 				local cleanName = sanitizeName(name)
-				if not cleanName then return false end
+				if not cleanName then
+					return false
+				end
 				return isfile(getPath(cleanName)) == true
 			end
 
 			local function getConfigFiles()
-				local targetFolder = configFolder:gsub("\\", "/"):gsub("^%./", ""):gsub("^/+", ""):gsub("/+$", ""):lower()
+				local targetFolder =
+					configFolder:gsub("\\", "/"):gsub("^%./", ""):gsub("^/+", ""):gsub("/+$", ""):lower()
 
-				for _, tryPath in ipairs({ targetFolder, "./" .. targetFolder, targetFolder .. "/", "./" .. targetFolder .. "/" }) do
+				for _, tryPath in ipairs({
+					targetFolder,
+					"./" .. targetFolder,
+					targetFolder .. "/",
+					"./" .. targetFolder .. "/",
+				}) do
 					local ok, files = pcall(listfiles, tryPath)
 					if ok and type(files) == "table" and next(files) ~= nil then
 						local matched = {}
@@ -11784,36 +12951,38 @@ function library.new(config)
 			local function loadFromFile(name)
 				local cleanName = sanitizeName(name)
 				if not cleanName then
-					library:notify({title = "config", body = "invalid config name", type = "error"})
+					library:notify({ title = "config", body = "invalid config name", type = "error" })
 					return false
 				end
 
 				local path = getPath(cleanName)
 				if not isfile(path) then
-					library:notify({title = "config", body = "config file not found", type = "error"})
+					library:notify({ title = "config", body = "config file not found", type = "error" })
 					return false
 				end
 
 				local ok, content = pcall(readfile, path)
 				if not ok or type(content) ~= "string" then
-					library:notify({title = "config", body = "failed to read config", type = "error"})
+					library:notify({ title = "config", body = "failed to read config", type = "error" })
 					return false
 				end
 
 				local success, data = pcall(httpService.JSONDecode, httpService, content)
 				if not success or type(data) ~= "table" then
-					library:notify({title = "config", body = "failed to decode config", type = "error"})
+					library:notify({ title = "config", body = "failed to decode config", type = "error" })
 					return false
 				end
 
 				applyConfig(data)
-				library:notify({title = "config", body = 'loaded "' .. cleanName .. '"', type = "success"})
+				library:notify({ title = "config", body = 'loaded "' .. cleanName .. '"', type = "success" })
 				return true
 			end
 
 			local function deleteFile(name)
 				local cleanName = sanitizeName(name)
-				if not cleanName then return false end
+				if not cleanName then
+					return false
+				end
 
 				local path = getPath(cleanName)
 				if isfile(path) then
@@ -11824,7 +12993,9 @@ function library.new(config)
 
 			local function refreshList()
 				object:clear()
-				if not isfolder(configFolder) then return end
+				if not isfolder(configFolder) then
+					return
+				end
 
 				local files = getConfigFiles()
 				local seen = {}
@@ -11840,7 +13011,9 @@ function library.new(config)
 
 			createButton.MouseButton1Click:Connect(function()
 				local name = object:name()
-				if name == "" then return end
+				if name == "" then
+					return
+				end
 				if rows[name] then
 					object:select(name)
 					return
@@ -11848,14 +13021,18 @@ function library.new(config)
 				if saveToFile(name) then
 					object:add(name)
 					object:select(name)
-					library:notify({title = "config", body = "created \"" .. name .. "\"", type = "success"})
+					library:notify({ title = "config", body = 'created "' .. name .. '"', type = "success" })
 				end
 			end)
 
 			deleteButton.MouseButton1Click:Connect(function()
-				if isBusy then return end
+				if isBusy then
+					return
+				end
 				local name = object:selected()
-				if not name or name == "" then return end
+				if not name or name == "" then
+					return
+				end
 
 				drawerDialog:prompt({
 					duration = 4,
@@ -11863,17 +13040,23 @@ function library.new(config)
 					body = 'are you sure you want to delete "' .. name .. '"?',
 					type = "warning",
 					danger = true,
-					buttons = {"cancel", "delete"},
+					buttons = { "cancel", "delete" },
 					callback = function(choice)
-						if choice ~= "delete" or isBusy then return end
+						if choice ~= "delete" or isBusy then
+							return
+						end
 						isBusy = true
 
-						local note = library:notify({title = "config", body = 'deleting "' .. name .. '"...', type = "loading"})
+						local note = library:notify({
+							title = "config",
+							body = 'deleting "' .. name .. '"...',
+							type = "loading",
+						})
 						local ok = deleteFile(name)
 
 						if not ok then
 							isBusy = false
-							note:update({type = "error", body = 'failed to delete "' .. name .. '"'})
+							note:update({ type = "error", body = 'failed to delete "' .. name .. '"' })
 							return
 						end
 
@@ -11882,7 +13065,10 @@ function library.new(config)
 							while fileListed(name) do
 								if os.clock() - started >= 10 then
 									isBusy = false
-									note:update({type = "error", body = '"' .. name .. '" is still there after deleting'})
+									note:update({
+										type = "error",
+										body = '"' .. name .. '" is still there after deleting',
+									})
 									return
 								end
 								task.wait(0.15)
@@ -11895,24 +13081,30 @@ function library.new(config)
 								object:setName("")
 							end
 							isBusy = false
-							note:update({type = "success", body = 'deleted "' .. name .. '"'})
+							note:update({ type = "success", body = 'deleted "' .. name .. '"' })
 						end)
 					end,
 				})
 			end)
 
 			loadButton.MouseButton1Click:Connect(function()
-				if isBusy then return end
+				if isBusy then
+					return
+				end
 				local name = object:selected()
-				if not name or name == "" then return end
+				if not name or name == "" then
+					return
+				end
 				loadFromFile(name)
 			end)
 
 			saveButton.MouseButton1Click:Connect(function()
-				if isBusy then return end
+				if isBusy then
+					return
+				end
 				local cleanName = sanitizeName(object:name())
 				if not cleanName then
-					library:notify({title = "config", body = "enter a valid config name", type = "error"})
+					library:notify({ title = "config", body = "enter a valid config name", type = "error" })
 					return
 				end
 
@@ -11921,15 +13113,18 @@ function library.new(config)
 				end
 
 				local function doSave()
-					if isBusy then return end
+					if isBusy then
+						return
+					end
 					isBusy = true
 
-					local note = library:notify({title = "config", body = 'saving "' .. cleanName .. '"...', type = "loading"})
+					local note =
+						library:notify({ title = "config", body = 'saving "' .. cleanName .. '"...', type = "loading" })
 					local ok, problem = saveToFile(cleanName, true)
 
 					if not ok then
 						isBusy = false
-						note:update({type = "error", body = problem or "failed to save config"})
+						note:update({ type = "error", body = problem or "failed to save config" })
 						return
 					end
 
@@ -11938,7 +13133,7 @@ function library.new(config)
 						while not fileListed(cleanName) do
 							if os.clock() - started >= 10 then
 								isBusy = false
-								note:update({type = "error", body = 'couldnt find "' .. cleanName .. '" after saving'})
+								note:update({ type = "error", body = 'couldnt find "' .. cleanName .. '" after saving' })
 								return
 							end
 							task.wait(0.15)
@@ -11951,7 +13146,7 @@ function library.new(config)
 						end
 						object:select(cleanName)
 						isBusy = false
-						note:update({type = "success", body = 'saved "' .. cleanName .. '"'})
+						note:update({ type = "success", body = 'saved "' .. cleanName .. '"' })
 					end)
 				end
 
@@ -11962,7 +13157,7 @@ function library.new(config)
 						body = 'are you sure you want to overwrite "' .. cleanName .. '"?',
 						type = "warning",
 						danger = true,
-						buttons = {"cancel", "overwrite"},
+						buttons = { "cancel", "overwrite" },
 						callback = function(choice)
 							if choice == "overwrite" then
 								doSave()
@@ -12006,7 +13201,6 @@ function library.new(config)
 			return object
 		end
 
-
 		--------------------------------------
 		-- unload button ---------------------
 		--------------------------------------
@@ -12017,7 +13211,7 @@ function library.new(config)
 			local quart, out = Enum.EasingStyle.Quart, Enum.EasingDirection.Out
 			local style = library.buttonTypes.danger
 
-			local holder = settingsTab:createCustom({name = "unload", title = options.title or "unload", height = 32})
+			local holder = settingsTab:createCustom({ name = "unload", title = options.title or "unload", height = 32 })
 			local button = utility.create("TextButton", {
 				Name = "button",
 				BackgroundColor3 = style.fill,
@@ -12027,8 +13221,16 @@ function library.new(config)
 				ZIndex = 10,
 				Parent = holder.frame,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 5)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = style.stroke, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = style.stroke,
+						Thickness = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
 				utility.create("TextLabel", {
 					Name = "label",
 					BackgroundTransparency = 1,
@@ -12048,12 +13250,11 @@ function library.new(config)
 				library:unload()
 			end)
 
-			return {frame = holder.frame, button = button}
+			return { frame = holder.frame, button = button }
 		end
 
 		return settingsTab
 	end
-
 
 	--------------------------------------
 	-- loader ----------------------------
@@ -12063,8 +13264,10 @@ function library.new(config)
 		options = options or {}
 		local accent = library.theme.accent
 		local medium = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
-		local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
-		local mono = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
+		local regular =
+			Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+		local mono =
+			Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
 		local ease = Enum.EasingStyle.Quart
 		local out, inOut, into = Enum.EasingDirection.Out, Enum.EasingDirection.InOut, Enum.EasingDirection.In
 
@@ -12076,13 +13279,15 @@ function library.new(config)
 		if type(logo) == "number" then
 			logo = "rbxassetid://" .. logo
 		end
-		local steps = options.steps or {"initializing", "loading modules", "building interface", "applying theme", "almost there"}
+		local steps = options.steps
+			or { "initializing", "loading modules", "building interface", "applying theme", "almost there" }
 		local duration = options.duration or 2.8
 		local manual = options.manual == true
 
 		if options.type == "terminal" then
 			local width, height = options.width or 470, options.height or 280
-			local monoRegular = Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+			local monoRegular =
+				Font.new("rbxasset://fonts/families/RobotoMono.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 			local accentHex = "#" .. accent:ToHex()
 			local okHex = "#5FD38D"
 			local dimHex = "#5A5A5A"
@@ -12126,9 +13331,18 @@ function library.new(config)
 				ZIndex = 201,
 				Parent = backdrop,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 8)}),
-				utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-				utility.create("UIScale", {Name = "scale", Scale = 0.94}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+				utility.create(
+					"UIStroke",
+					{
+						Name = "UIStroke",
+						Color = Color3.fromRGB(25, 25, 25),
+						Thickness = 1,
+						Transparency = 1,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}
+				),
+				utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 			})
 
 			local cardShadow = utility.create("Frame", {
@@ -12141,8 +13355,8 @@ function library.new(config)
 				ZIndex = 200,
 				Parent = backdrop,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(0, 8)}),
-				utility.create("UIScale", {Name = "scale", Scale = 0.94}),
+				utility.create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+				utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 				utility.create("UIShadow", {
 					Name = "UIShadow",
 					Offset = UDim2.fromOffset(0, 8),
@@ -12211,8 +13425,23 @@ function library.new(config)
 				ZIndex = 202,
 				Parent = card,
 			}, {
-				utility.create("UIPadding", {PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16)}),
-				utility.create("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Bottom}),
+				utility.create(
+					"UIPadding",
+					{
+						PaddingTop = UDim.new(0, 12),
+						PaddingBottom = UDim.new(0, 14),
+						PaddingLeft = UDim.new(0, 16),
+						PaddingRight = UDim.new(0, 16),
+					}
+				),
+				utility.create(
+					"UIListLayout",
+					{
+						Padding = UDim.new(0, 4),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Bottom,
+					}
+				),
 			})
 
 			local alive = true
@@ -12235,10 +13464,10 @@ function library.new(config)
 					ZIndex = 203,
 					Parent = body,
 				}, {
-					utility.create("UIPadding", {Name = "shift", PaddingLeft = UDim.new(0, 8)}),
+					utility.create("UIPadding", { Name = "shift", PaddingLeft = UDim.new(0, 8) }),
 				})
-				utility.tween(label, 0.35, {TextTransparency = 0}, ease, out)
-				utility.tween(label.shift, 0.45, {PaddingLeft = UDim.new(0, 0)}, ease, out)
+				utility.tween(label, 0.35, { TextTransparency = 0 }, ease, out)
+				utility.tween(label.shift, 0.45, { PaddingLeft = UDim.new(0, 0) }, ease, out)
 				return label
 			end
 
@@ -12253,10 +13482,15 @@ function library.new(config)
 				else
 					bar = string.rep(" ", barWidth)
 				end
-				return tint(dimHex, "[") .. tint(accentHex, bar) .. tint(dimHex, "]") .. " " .. math.floor(value * 100 + 0.5) .. "%"
+				return tint(dimHex, "[")
+					.. tint(accentHex, bar)
+					.. tint(dimHex, "]")
+					.. " "
+					.. math.floor(value * 100 + 0.5)
+					.. "%"
 			end
 
-			local spinnerFrames = {"|", "/", "-", "\\"}
+			local spinnerFrames = { "|", "/", "-", "\\" }
 			local spinIndex, spinTime, cursorTime = 1, 0, 0
 			local cursorOn = true
 			local activeStep, typing, progressLine
@@ -12265,7 +13499,11 @@ function library.new(config)
 				if done then
 					return tint(dimHex, "[") .. tint(okHex, "ok") .. tint(dimHex, "]") .. " " .. esc(text)
 				end
-				return tint(dimHex, "[") .. tint(accentHex, esc(spinnerFrames[spinIndex]) .. " ") .. tint(dimHex, "]") .. " " .. tint("#8C8C8C", esc(text))
+				return tint(dimHex, "[")
+					.. tint(accentHex, esc(spinnerFrames[spinIndex]) .. " ")
+					.. tint(dimHex, "]")
+					.. " "
+					.. tint("#8C8C8C", esc(text))
 			end
 
 			local function finishStep()
@@ -12276,9 +13514,11 @@ function library.new(config)
 			end
 
 			local function setStatus(text)
-				if not alive then return end
+				if not alive then
+					return
+				end
 				finishStep()
-				activeStep = {label = addLine(stepText(false, text)), text = text}
+				activeStep = { label = addLine(stepText(false, text)), text = text }
 			end
 
 			local function drawTyping()
@@ -12290,9 +13530,11 @@ function library.new(config)
 			local prompt = tint(accentHex, "$") .. " "
 			local function typeCmd(text, speed)
 				local label = addLine(prompt)
-				typing = {label = label, prefix = prompt, shown = ""}
+				typing = { label = label, prefix = prompt, shown = "" }
 				for index = 1, #text do
-					if not alive then return end
+					if not alive then
+						return
+					end
 					typing.shown = string.sub(text, 1, index)
 					cursorOn = true
 					cursorTime = 0
@@ -12336,7 +13578,7 @@ function library.new(config)
 			end)
 
 			local function setProgress(value, time)
-				utility.tween(progressValue, time or 0.6, {Value = math.clamp(value, 0, 1)}, ease, inOut)
+				utility.tween(progressValue, time or 0.6, { Value = math.clamp(value, 0, 1) }, ease, inOut)
 			end
 
 			local finished, ready, finishQueued = false, false, false
@@ -12353,33 +13595,43 @@ function library.new(config)
 				task.wait(0.15)
 				addLine(tint(okHex, "done") .. " " .. tint(dimHex, string.format("in %.2fs", os.clock() - startTime)))
 				task.wait(0.2)
-				typing = {label = addLine(prompt), prefix = prompt, shown = ""}
+				typing = { label = addLine(prompt), prefix = prompt, shown = "" }
 				drawTyping()
 				task.wait(0.8)
 
 				for _, label in body:GetChildren() do
 					if label:IsA("TextLabel") then
-						utility.tween(label, 0.35, {TextTransparency = 1}, ease, out)
+						utility.tween(label, 0.35, { TextTransparency = 1 }, ease, out)
 					end
 				end
 				task.wait(0.25)
 
 				local morph = 0.9
-				utility.tween(header, morph * 0.7, {BackgroundTransparency = 1}, ease, inOut)
-				utility.tween(headerLine, morph * 0.7, {BackgroundTransparency = 1}, ease, inOut)
-				utility.tween(headerTitle, morph * 0.5, {TextTransparency = 1}, ease, out)
-				utility.tween(headerVersion, morph * 0.5, {TextTransparency = 1}, ease, out)
+				utility.tween(header, morph * 0.7, { BackgroundTransparency = 1 }, ease, inOut)
+				utility.tween(headerLine, morph * 0.7, { BackgroundTransparency = 1 }, ease, inOut)
+				utility.tween(headerTitle, morph * 0.5, { TextTransparency = 1 }, ease, out)
+				utility.tween(headerVersion, morph * 0.5, { TextTransparency = 1 }, ease, out)
 				canvas.Size = window.originalSize
-				utility.tween(card, morph, {Size = window.originalSize, Position = canvas.Position, BackgroundColor3 = canvas.BackgroundColor3}, ease, inOut)
-				utility.tween(backdrop, morph, {BackgroundTransparency = 1}, ease, inOut)
-				utility.tween(blur, morph, {Size = 0}, ease, inOut)
+				utility.tween(
+					card,
+					morph,
+					{
+						Size = window.originalSize,
+						Position = canvas.Position,
+						BackgroundColor3 = canvas.BackgroundColor3,
+					},
+					ease,
+					inOut
+				)
+				utility.tween(backdrop, morph, { BackgroundTransparency = 1 }, ease, inOut)
+				utility.tween(blur, morph, { Size = 0 }, ease, inOut)
 				task.wait(morph + 0.02)
 
 				canvas.Visible = true
 				window.isOpen = true
 				window.loading = false
-				utility.tween(card, 0.45, {GroupTransparency = 1}, ease, out)
-				utility.tween(card.UIStroke, 0.45, {Transparency = 1}, ease, out)
+				utility.tween(card, 0.45, { GroupTransparency = 1 }, ease, out)
+				utility.tween(card.UIStroke, 0.45, { Transparency = 1 }, ease, out)
 				if options.callback then
 					task.spawn(options.callback)
 				end
@@ -12393,7 +13645,9 @@ function library.new(config)
 			end
 
 			function controller:finish()
-				if finished then return end
+				if finished then
+					return
+				end
 				finished = true
 				if ready then
 					task.spawn(runFinish)
@@ -12413,19 +13667,32 @@ function library.new(config)
 				setProgress(value)
 			end
 
-			utility.tween(backdrop, 0.5, {BackgroundTransparency = 0.45}, ease, out)
-			utility.tween(blur, 0.5, {Size = 14}, ease, out)
+			utility.tween(backdrop, 0.5, { BackgroundTransparency = 0.45 }, ease, out)
+			utility.tween(blur, 0.5, { Size = 14 }, ease, out)
 
 			task.spawn(function()
 				task.wait(0.15)
-				utility.tween(card, 0.7, {GroupTransparency = 0}, ease, out)
-				utility.tween(card.UIStroke, 0.7, {Transparency = 0}, ease, out)
-				utility.tween(card.scale, 0.8, {Scale = 1}, ease, out)
+				utility.tween(card, 0.7, { GroupTransparency = 0 }, ease, out)
+				utility.tween(card.UIStroke, 0.7, { Transparency = 0 }, ease, out)
+				utility.tween(card.scale, 0.8, { Scale = 1 }, ease, out)
 				task.wait(0.5)
 				typeCmd(options.command or ("./" .. string.gsub(string.lower(loaderTitle), "%s+", "-") .. " --start"))
-				if not alive then return end
+				if not alive then
+					return
+				end
 				task.wait(0.1)
-				addLine(tint(dimHex, esc(string.lower(loaderTitle) .. " v" .. tostring(library.version) .. "  ·  " .. string.lower(os.date("%b %d %H:%M")))))
+				addLine(
+					tint(
+						dimHex,
+						esc(
+							string.lower(loaderTitle)
+								.. " v"
+								.. tostring(library.version)
+								.. "  ·  "
+								.. string.lower(os.date("%b %d %H:%M"))
+						)
+					)
+				)
 				task.wait(0.3)
 				progressLine = addLine(barText(0), 1000000)
 				setStatus(steps[1] or "loading")
@@ -12440,7 +13707,9 @@ function library.new(config)
 				local count = math.max(#steps, 1)
 				local per = duration / count
 				for index, step in steps do
-					if not alive or finished then return end
+					if not alive or finished then
+						return
+					end
 					if index > 1 then
 						setStatus(step)
 					end
@@ -12484,9 +13753,18 @@ function library.new(config)
 			ZIndex = 201,
 			Parent = backdrop,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 12)}),
-			utility.create("UIStroke", {Name = "UIStroke", Color = Color3.fromRGB(25, 25, 25), Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}),
-			utility.create("UIScale", {Name = "scale", Scale = 0.94}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			utility.create(
+				"UIStroke",
+				{
+					Name = "UIStroke",
+					Color = Color3.fromRGB(25, 25, 25),
+					Thickness = 1,
+					Transparency = 1,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}
+			),
+			utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 		})
 
 		local cardShadow = utility.create("Frame", {
@@ -12499,8 +13777,8 @@ function library.new(config)
 			ZIndex = 200,
 			Parent = backdrop,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(0, 12)}),
-			utility.create("UIScale", {Name = "scale", Scale = 0.94}),
+			utility.create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			utility.create("UIScale", { Name = "scale", Scale = 0.94 }),
 			utility.create("UIShadow", {
 				Name = "UIShadow",
 				Offset = UDim2.fromOffset(0, 8),
@@ -12635,15 +13913,15 @@ function library.new(config)
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0.5, 34),
 				Size = UDim2.fromOffset(0, 2),
-				BackgroundColor3 = accent,
+				BackgroundColor3 = library.theme.accent,
 				BorderSizePixel = 0,
 				ZIndex = 205,
 				Parent = brand,
 			}, {
-				utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+				utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			})
 		end
-		local markScale = utility.create("UIScale", {Scale = 0.94, Parent = mark})
+		local markScale = utility.create("UIScale", { Scale = 0.94, Parent = mark })
 
 		local info = utility.create("Frame", {
 			Name = "info",
@@ -12721,19 +13999,19 @@ function library.new(config)
 			ZIndex = 205,
 			Parent = info,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 		})
 
 		local fill = utility.create("Frame", {
 			Name = "fill",
-			BackgroundColor3 = accent,
+			BackgroundColor3 = library.theme.accent,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Size = UDim2.fromScale(0, 1),
 			ZIndex = 206,
 			Parent = track,
 		}, {
-			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+			utility.create("UICorner", { CornerRadius = UDim.new(1, 0) }),
 		})
 
 		local footer = utility.create("TextLabel", {
@@ -12741,7 +14019,9 @@ function library.new(config)
 			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(28, 196),
 			Size = UDim2.new(1, -56, 0, 14),
-			Text = string.lower(loaderTitle) .. "  ·  v" .. tostring(library.version) .. "  ·  " .. string.lower(os.date("%b %d")),
+			Text = string.lower(loaderTitle) .. "  ·  v" .. tostring(library.version) .. "  ·  " .. string.lower(
+				os.date("%b %d")
+			),
 			TextColor3 = Color3.fromRGB(60, 60, 60),
 			TextTransparency = 1,
 			TextSize = 11,
@@ -12752,12 +14032,12 @@ function library.new(config)
 		})
 
 		local infoItems = {
-			{welcomeLabel, "TextTransparency"},
-			{nameLabel, "TextTransparency"},
-			{statusHolder, nil},
-			{percent, "TextTransparency"},
-			{track, "BackgroundTransparency", fill},
-			{footer, "TextTransparency"},
+			{ welcomeLabel, "TextTransparency" },
+			{ nameLabel, "TextTransparency" },
+			{ statusHolder, nil },
+			{ percent, "TextTransparency" },
+			{ track, "BackgroundTransparency", fill },
+			{ footer, "TextTransparency" },
 		}
 		for _, item in infoItems do
 			item.base = item[1].Position
@@ -12778,7 +14058,9 @@ function library.new(config)
 
 		local currentStatus
 		local function setStatus(text)
-			if not alive then return end
+			if not alive then
+				return
+			end
 			local label = utility.create("TextLabel", {
 				Name = "line",
 				BackgroundTransparency = 1,
@@ -12793,11 +14075,11 @@ function library.new(config)
 				ZIndex = 206,
 				Parent = statusHolder,
 			})
-			utility.tween(label, 0.45, {Position = UDim2.fromOffset(0, 0), TextTransparency = 0}, ease, out)
+			utility.tween(label, 0.45, { Position = UDim2.fromOffset(0, 0), TextTransparency = 0 }, ease, out)
 			local old = currentStatus
 			currentStatus = label
 			if old then
-				utility.tween(old, 0.4, {Position = UDim2.fromOffset(0, -10), TextTransparency = 1}, ease, out)
+				utility.tween(old, 0.4, { Position = UDim2.fromOffset(0, -10), TextTransparency = 1 }, ease, out)
 				task.delay(0.42, function()
 					old:Destroy()
 				end)
@@ -12813,8 +14095,8 @@ function library.new(config)
 		local function setProgress(value, time)
 			value = math.clamp(value, 0, 1)
 			time = time or 0.6
-			utility.tween(fill, time, {Size = UDim2.fromScale(value, 1)}, ease, inOut)
-			utility.tween(progressValue, time, {Value = value}, ease, inOut)
+			utility.tween(fill, time, { Size = UDim2.fromScale(value, 1) }, ease, inOut)
+			utility.tween(progressValue, time, { Value = value }, ease, inOut)
 		end
 
 		local function showInfo(visible)
@@ -12822,7 +14104,9 @@ function library.new(config)
 				local inst, property, extra = item[1], item[2], item[3]
 				local delayTime = visible and (index - 1) * 0.07 or (#infoItems - index) * 0.03
 				task.delay(delayTime, function()
-					if not alive then return end
+					if not alive then
+						return
+					end
 					if visible then
 						inst.Position = item.base + UDim2.fromOffset(14, 0)
 					end
@@ -12830,13 +14114,25 @@ function library.new(config)
 						Position = visible and item.base or item.base + UDim2.fromOffset(-10, 0),
 					}, ease, out)
 					if property then
-						utility.tween(inst, visible and 0.5 or 0.3, {[property] = visible and 0 or 1}, ease, out)
+						utility.tween(inst, visible and 0.5 or 0.3, { [property] = visible and 0 or 1 }, ease, out)
 					end
 					if extra then
-						utility.tween(extra, visible and 0.5 or 0.3, {BackgroundTransparency = visible and 0 or 1}, ease, out)
+						utility.tween(
+							extra,
+							visible and 0.5 or 0.3,
+							{ BackgroundTransparency = visible and 0 or 1 },
+							ease,
+							out
+						)
 					end
 					if inst == statusHolder and currentStatus then
-						utility.tween(currentStatus, visible and 0.5 or 0.3, {TextTransparency = visible and 0 or 1}, ease, out)
+						utility.tween(
+							currentStatus,
+							visible and 0.5 or 0.3,
+							{ TextTransparency = visible and 0 or 1 },
+							ease,
+							out
+						)
 					end
 				end)
 			end
@@ -12874,7 +14170,10 @@ function library.new(config)
 			label.TextYAlignment = Enum.TextYAlignment.Top
 			label.TextTruncate = Enum.TextTruncate.None
 			label.Size = UDim2.fromOffset(math.ceil(bounds.X) + 2, math.ceil(bounds.Y))
-			label.Position = UDim2.fromOffset(math.floor(center.X - bounds.X / 2 - brandOrigin.X), math.floor(center.Y - bounds.Y / 2 - brandOrigin.Y))
+			label.Position = UDim2.fromOffset(
+				math.floor(center.X - bounds.X / 2 - brandOrigin.X),
+				math.floor(center.Y - bounds.Y / 2 - brandOrigin.Y)
+			)
 		end
 
 		local finished = false
@@ -12892,16 +14191,16 @@ function library.new(config)
 
 			local targets = measureTopbar()
 			local morph = 0.9
-			utility.tween(brand, morph, {BackgroundTransparency = 1}, ease, inOut)
-			utility.tween(edge, morph * 0.8, {BackgroundTransparency = 1}, ease, inOut)
-			utility.tween(pattern, morph, {GroupTransparency = 1}, ease, inOut)
+			utility.tween(brand, morph, { BackgroundTransparency = 1 }, ease, inOut)
+			utility.tween(edge, morph * 0.8, { BackgroundTransparency = 1 }, ease, inOut)
+			utility.tween(pattern, morph, { GroupTransparency = 1 }, ease, inOut)
 
 			if logo then
-				utility.tween(mark, 0.45, {ImageTransparency = 1}, ease, out)
-				utility.tween(markScale, 0.45, {Scale = 0.9}, ease, out)
+				utility.tween(mark, 0.45, { ImageTransparency = 1 }, ease, out)
+				utility.tween(markScale, 0.45, { Scale = 0.9 }, ease, out)
 			else
 				if underline then
-					utility.tween(underline, 0.35, {Size = UDim2.fromOffset(0, 2)}, ease, out)
+					utility.tween(underline, 0.35, { Size = UDim2.fromOffset(0, 2) }, ease, out)
 				end
 				pinLeft(mark)
 				pinLeft(markSub)
@@ -12922,16 +14221,16 @@ function library.new(config)
 			end
 
 			canvas.Size = window.originalSize
-			utility.tween(card, morph, {Size = window.originalSize, Position = canvas.Position}, ease, inOut)
-			utility.tween(backdrop, morph, {BackgroundTransparency = 1}, ease, inOut)
-			utility.tween(blur, morph, {Size = 0}, ease, inOut)
+			utility.tween(card, morph, { Size = window.originalSize, Position = canvas.Position }, ease, inOut)
+			utility.tween(backdrop, morph, { BackgroundTransparency = 1 }, ease, inOut)
+			utility.tween(blur, morph, { Size = 0 }, ease, inOut)
 			task.wait(morph + 0.02)
 
 			canvas.Visible = true
 			window.isOpen = true
 			window.loading = false
-			utility.tween(card, 0.45, {GroupTransparency = 1}, ease, out)
-			utility.tween(card.UIStroke, 0.45, {Transparency = 1}, ease, out)
+			utility.tween(card, 0.45, { GroupTransparency = 1 }, ease, out)
+			utility.tween(card.UIStroke, 0.45, { Transparency = 1 }, ease, out)
 			if options.callback then
 				task.spawn(options.callback)
 			end
@@ -12944,7 +14243,9 @@ function library.new(config)
 		end
 
 		function controller:finish()
-			if finished then return end
+			if finished then
+				return
+			end
 			finished = true
 			if ready then
 				task.spawn(runFinish)
@@ -12964,31 +14265,33 @@ function library.new(config)
 			setProgress(value)
 		end
 
-		utility.tween(backdrop, 0.5, {BackgroundTransparency = 0.45}, ease, out)
-		utility.tween(blur, 0.5, {Size = 14}, ease, out)
+		utility.tween(backdrop, 0.5, { BackgroundTransparency = 0.45 }, ease, out)
+		utility.tween(blur, 0.5, { Size = 14 }, ease, out)
 
 		task.spawn(function()
 			task.wait(0.15)
-			utility.tween(card, 0.7, {GroupTransparency = 0}, ease, out)
-			utility.tween(card.UIStroke, 0.7, {Transparency = 0}, ease, out)
-			utility.tween(card.scale, 0.8, {Scale = 1}, ease, out)
+			utility.tween(card, 0.7, { GroupTransparency = 0 }, ease, out)
+			utility.tween(card.UIStroke, 0.7, { Transparency = 0 }, ease, out)
+			utility.tween(card.scale, 0.8, { Scale = 1 }, ease, out)
 			task.wait(0.2)
 			if logo then
-				utility.tween(mark, 0.8, {ImageTransparency = 0}, ease, out)
+				utility.tween(mark, 0.8, { ImageTransparency = 0 }, ease, out)
 			else
-				utility.tween(mark, 0.8, {TextTransparency = 0}, ease, out)
+				utility.tween(mark, 0.8, { TextTransparency = 0 }, ease, out)
 				task.delay(0.15, function()
-					utility.tween(markSub, 0.7, {TextTransparency = 0}, ease, out)
+					utility.tween(markSub, 0.7, { TextTransparency = 0 }, ease, out)
 				end)
 				task.delay(0.3, function()
-					utility.tween(underline, 0.7, {Size = UDim2.fromOffset(24, 2)}, ease, out)
+					utility.tween(underline, 0.7, { Size = UDim2.fromOffset(24, 2) }, ease, out)
 				end)
 			end
-			utility.tween(markScale, 0.9, {Scale = 1}, ease, out)
+			utility.tween(markScale, 0.9, { Scale = 1 }, ease, out)
 			task.wait(1.1)
-			if not alive then return end
-			utility.tween(card, 0.85, {Size = UDim2.fromOffset(brandWidth + infoWidth, cardHeight)}, ease, inOut)
-			utility.tween(edge, 0.6, {BackgroundTransparency = 0}, ease, out)
+			if not alive then
+				return
+			end
+			utility.tween(card, 0.85, { Size = UDim2.fromOffset(brandWidth + infoWidth, cardHeight) }, ease, inOut)
+			utility.tween(edge, 0.6, { BackgroundTransparency = 0 }, ease, out)
 			task.wait(0.35)
 			setStatus(steps[1] or "loading")
 			showInfo(true)
@@ -13004,7 +14307,9 @@ function library.new(config)
 			local count = math.max(#steps, 1)
 			local per = duration / count
 			for index, step in steps do
-				if not alive or finished then return end
+				if not alive or finished then
+					return
+				end
 				if index > 1 then
 					setStatus(step)
 				end
@@ -13020,12 +14325,16 @@ function library.new(config)
 
 	local toggleBeforeLoader = window.toggle
 	function window:toggle(state)
-		if window.loading then return end
+		if window.loading then
+			return
+		end
 		return toggleBeforeLoader(self, state)
 	end
 
 	function window:showLoader(options)
-		if window.loading then return window.loader end
+		if window.loading then
+			return window.loader
+		end
 		if window.hideTooltip then
 			window.hideTooltip()
 		end
@@ -13042,6 +14351,101 @@ function library.new(config)
 	return window
 end
 
+--------------------------------------
+-- accent ----------------------------
+--------------------------------------
+
+library.accentCallbacks = {}
+
+local function sameColor(a, b)
+	return math.abs(a.R - b.R) < 0.002 and math.abs(a.G - b.G) < 0.002 and math.abs(a.B - b.B) < 0.002
+end
+
+function library:setAccent(color, instant)
+	if typeof(color) == "string" then
+		color = Color3.fromHex(color)
+	end
+	if typeof(color) ~= "Color3" then
+		return
+	end
+
+	local old = library.theme.accent
+	library.theme.accent = color
+	if sameColor(old, color) then
+		return
+	end
+
+	local window = library.window
+	if not window or not window.screen then
+		return
+	end
+
+	local oldInk, newInk = utility.contrast(old), utility.contrast(color)
+	local oldKnob, newKnob = utility.knob(old), utility.knob(color)
+
+	local function apply(inst, property, goal)
+		if instant then
+			inst[property] = goal
+		else
+			utility.tween(inst, 0.35, { [property] = goal }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+		end
+	end
+
+	local function consider(inst)
+		-- color picker values are user colors, not accent
+		if inst.Name == "colorPicker" or inst:FindFirstAncestor("colorPicker") then
+			return
+		end
+
+		if inst:IsA("GuiObject") then
+			if sameColor(inst.BackgroundColor3, old) then
+				-- enabled toggle: knob color depends on accent contrast
+				if inst.Name == "toggleBg" then
+					local knob = inst:FindFirstChild("knob")
+					if knob then
+						apply(knob, "BackgroundColor3", newKnob)
+					end
+				end
+				apply(inst, "BackgroundColor3", color)
+			end
+		end
+
+		if inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
+			if sameColor(inst.ImageColor3, old) then
+				apply(inst, "ImageColor3", color)
+			end
+		end
+
+		if inst:IsA("TextLabel") or inst:IsA("TextButton") then
+			if sameColor(inst.TextColor3, old) then
+				apply(inst, "TextColor3", color)
+			elseif
+				sameColor(inst.TextColor3, oldInk) and (inst.Name == "check" or inst:FindFirstAncestor("overlay"))
+			then
+				-- text drawn on top of an accent fill (checkbox tick, hold button)
+				apply(inst, "TextColor3", newInk)
+			end
+		end
+
+		if inst:IsA("UIStroke") or inst:IsA("UIShadow") then
+			if sameColor(inst.Color, old) then
+				apply(inst, "Color", color)
+			end
+		end
+	end
+
+	for _, inst in window.screen:GetDescendants() do
+		consider(inst)
+	end
+
+	for _, callback in library.accentCallbacks do
+		task.spawn(callback, color, old)
+	end
+end
+
+function library:onAccentChanged(callback)
+	table.insert(library.accentCallbacks, callback)
+end
 
 --------------------------------------
 -- unload ----------------------------
@@ -13065,7 +14469,6 @@ function library:unload()
 
 	self.isDialogOpen = false
 	self.visible = false
-
 end
 
 return library
