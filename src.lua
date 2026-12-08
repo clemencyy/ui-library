@@ -2266,7 +2266,7 @@ function library.new(config)
 
 	local screen = utility.create("ScreenGui", {
 		Name = title,
-		Parent = game.CoreGui,
+		Parent = player.PlayerGui,
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -4048,7 +4048,9 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					
+					if parentScroll then
+						parentScroll.ScrollingEnabled = false
+					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -5691,6 +5693,9 @@ function library.new(config)
 					listFrame.CanvasPosition = Vector2.zero
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
+					end
+					if parentScroll then
+						parentScroll.ScrollingEnabled = false
 					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
@@ -12810,7 +12815,7 @@ function library.new(config)
 			end
 
 			local function applyConfig(data)
-				library:setFlags(data, true)
+				library:setFlags(data)
 			end
 
 			local function saveToFile(name, quiet)
