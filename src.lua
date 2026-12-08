@@ -22,6 +22,9 @@ local workspace = game:GetService("Workspace")
 --------------------------------------
 
 local player = players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:FindFirstChildWhichIsA("Humanoid")
+
 local mouse = player:GetMouse()
 
 
@@ -438,8 +441,106 @@ function utility.dismissEdit(holder, label)
 	utility.tween(label, 0.4, {TextTransparency = 0, Position = rest}, quart, out)
 end
 
+function utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
+	local overlay = utility.dropdownOverlay
+	if not overlay or not overlay.Parent then return end
+
+	local originalName = optionsFrame.Name
+	local originalAnchor = optionsFrame.AnchorPoint
+	local originalPosition = optionsFrame.Position
+	local originalSize = optionsFrame.Size
+	local originalZIndex = optionsFrame.ZIndex
+	local originalVisible = optionsFrame.Visible
+
+	local placeholder = utility.create("Frame", {
+		Name = "optionsAnchor",
+		AnchorPoint = originalAnchor,
+		Position = originalPosition,
+		Size = originalSize,
+		BackgroundTransparency = 1,
+		Visible = false,
+		Active = false,
+		ZIndex = 1,
+		Parent = dropdownFrame,
+	}, {
+		utility.create("Frame", {Name = "chevron", BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 1)}),
+	})
+
+	local syncConnection
+	local inOverlay = false
+	local function sync()
+		if not inOverlay or not optionsFrame.Parent or not placeholder.Parent then return end
+		local position = placeholder.AbsolutePosition - overlay.AbsolutePosition
+		local size = placeholder.AbsoluteSize
+		local viewport = overlay.AbsoluteSize
+		local width = math.clamp(size.X, 1, math.max(1, viewport.X - 8))
+		local x = math.clamp(position.X, 4, math.max(4, viewport.X - width - 4))
+		local y = position.Y
+		local animatedHeight = optionsFrame.Size.Y.Offset
+		local availableHeight = math.max(0, viewport.Y - y - 4)
+		local height = math.min(animatedHeight, availableHeight)
+		optionsFrame.Position = UDim2.fromOffset(x, y)
+		optionsFrame.Size = UDim2.fromOffset(width, height)
+		local listFrame = optionsFrame:FindFirstChild("list")
+		if listFrame and optionsFrame:GetAttribute("expanded") then
+			local listHeight = math.max(0, height - listFrame.Position.Y.Offset - 5)
+			listFrame.Size = UDim2.new(1, -10, 0, listHeight)
+		end
+	end
+
+	local function startSync()
+		if inOverlay then return end
+		inOverlay = true
+		optionsFrame.Visible = false
+		optionsFrame.Name = "optionsPopup"
+		optionsFrame.AnchorPoint = Vector2.zero
+		optionsFrame.Parent = overlay
+		optionsFrame.ZIndex = originalZIndex + 1000
+		for _, descendant in optionsFrame:GetDescendants() do
+			if descendant:IsA("GuiObject") then
+				descendant.ZIndex += 1000
+			end
+		end
+		runService.RenderStepped:Wait()
+		if not inOverlay or not optionsFrame.Parent then return end
+		sync()
+		optionsFrame.Visible = originalVisible
+		syncConnection = runService.RenderStepped:Connect(sync)
+	end
+
+	local function stopSync()
+		if not inOverlay then return end
+		if syncConnection then
+			syncConnection:Disconnect()
+			syncConnection = nil
+		end
+		inOverlay = false
+		for _, descendant in optionsFrame:GetDescendants() do
+			if descendant:IsA("GuiObject") then
+				descendant.ZIndex -= 1000
+			end
+		end
+		optionsFrame.ZIndex = originalZIndex
+		optionsFrame.Name = originalName
+		optionsFrame.AnchorPoint = originalAnchor
+		optionsFrame.Position = placeholder.Position
+		optionsFrame.Size = placeholder.Size
+		optionsFrame.Visible = originalVisible
+		optionsFrame.Parent = dropdownFrame
+	end
+
+	dropdownFrame.Destroying:Connect(function()
+		if syncConnection then
+			syncConnection:Disconnect()
+			syncConnection = nil
+		end
+	end)
+
+	return startSync, stopSync
+end
+
 function utility.stackDropdown(element)
-	local options = element:FindFirstChild("options")
+	local options = element:FindFirstChild("optionsAnchor") or element:FindFirstChild("options")
 	if not options or not options:FindFirstChild("chevron") or element:GetAttribute("stacked") then
 		return
 	end
@@ -490,8 +591,12 @@ function utility.setupDrag(frame, handle, registry)
 	end
 
 	handle = handle or frame
+	if handle:IsA("GuiObject") then
+		handle.Active = true
+	end
 
 	local dragging = false
+	local dragInput
 	local dragStart
 	local startPos
 	local targetPos = frame.Position
@@ -548,13 +653,16 @@ function utility.setupDrag(frame, handle, registry)
 		end
 
 		dragging = true
+		dragInput = input
 		utility.active = frame
 		dragStart = input.Position
 		startPos = frame.Position
 		targetPos = frame.Position
 
 		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
+			if input == dragInput and input.UserInputState == Enum.UserInputState.Change then
+				updateTarget(input)
+			elseif input == dragInput and input.UserInputState == Enum.UserInputState.End then
 				dragging = false
 				if utility.active == frame then
 					utility.active = nil
@@ -564,14 +672,15 @@ function utility.setupDrag(frame, handle, registry)
 	end)
 
 	connections[#connections + 1] = userInputService.InputChanged:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		if input == dragInput and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 			updateTarget(input)
 		end
 	end)
 
 	connections[#connections + 1] = userInputService.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if input == dragInput and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 			dragging = false
+			dragInput = nil
 
 			if utility.active == frame then
 				utility.active = nil
@@ -628,7 +737,7 @@ function builder.canvas(screen, size)
 		Name = "canvas",
 		BackgroundColor3 = Color3.fromRGB(10,10,10),
 		Size = size,
-		Position = UDim2.fromOffset(600, 300),
+		Position = UDim2.fromScale(0.5, 0.5),
 		AnchorPoint = Vector2.new(0.5,0.5),
 		ClipsDescendants = true,
 		Parent = screen,
@@ -757,12 +866,13 @@ function builder.topbar(canvas, title, subtitle, icon, display)
 		Parent = topbar,
 	})
 
-	local close = utility.create("TextLabel", {
+	local close = utility.create("TextButton", {
 		Name = "close",
 		BackgroundColor3 = Color3.fromRGB(10,10,10),
 		Size = UDim2.new(0,33,0,33),
 		Position = UDim2.new(1,0,0.5,0),
-		TextTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
 		Parent = nav,
 		AnchorPoint = Vector2.new(1,0.5),
 	}, {
@@ -1341,7 +1451,7 @@ function builder.dialog(container)
 
 		local timer = utility.create("Frame", {
 			Name = "timer",
-			BackgroundColor3 = style and style.color or library.theme.accent,
+			BackgroundColor3 = style and style.color or accent,
 			BorderSizePixel = 0,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
@@ -1581,7 +1691,7 @@ library.buttonTypes = {
 	accent = setmetatable({}, {
 		__index = function(_, key)
 			local accent = library.theme.accent
-			local ink = utility.contrast(library.theme.accent)
+			local ink = utility.contrast(accent)
 			if key == "fill" then
 				return accent
 			elseif key == "label" then
@@ -2128,14 +2238,44 @@ function library.new(config)
 
 	local screen = utility.create("ScreenGui", {
 		Name = title,
-		Parent = game.CoreGui,
+		Parent = player.PlayerGui,
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		ScreenInsets = Enum.ScreenInsets.None,
 	})
 
+	local dropdownOverlay = utility.create("Frame", {
+		Name = "dropdownOverlay",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(0, 0),
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 1000,
+		Active = false,
+		ClipsDescendants = false,
+		Parent = screen,
+	})
+	utility.dropdownOverlay = dropdownOverlay
+
 	local canvas = builder.canvas(screen, size)
+	local mobile = userInputService.TouchEnabled
+	if mobile then
+		local mobileScale = utility.create("UIScale", {
+			Name = "mobileScale",
+			Parent = canvas,
+		})
+		local baseSize = Vector2.new(math.max(canvas.Size.X.Offset, 1), math.max(canvas.Size.Y.Offset, 1))
+		local function fitMobileViewport()
+			local camera = workspace.CurrentCamera
+			local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
+			mobileScale.Scale = math.min(1, math.max(0.35, (viewport.X - 24) / baseSize.X), math.max(0.35, (viewport.Y - 24) / baseSize.Y))
+		end
+		fitMobileViewport()
+		local camera = workspace.CurrentCamera
+		if camera then
+			table.insert(library.connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitMobileViewport))
+		end
+	end
 	local notification = builder.notification(screen)
 
 	local topbar = builder.topbar(canvas, title, subtitle, config.icon, config.display)
@@ -2191,6 +2331,22 @@ function library.new(config)
 	}
 	window.originalSize = canvas.Size
 	window.isOpen = true
+	topbar.frame.Active = true
+	if mobile then
+		sidebar.frame.Size = UDim2.new(0, 124, 1, 0)
+		content.Position = UDim2.new(0, 130, 0, 0)
+		content.Size = UDim2.new(1, -135, 1, 0)
+		local topbarPadding = topbar.frame:FindFirstChildWhichIsA("UIPadding")
+		if topbarPadding then
+			topbarPadding.PaddingLeft = UDim.new(0, 10)
+			topbarPadding.PaddingRight = UDim.new(0, 8)
+		end
+		local sidebarPadding = sidebar.list:FindFirstChildWhichIsA("UIPadding")
+		if sidebarPadding then
+			sidebarPadding.PaddingLeft = UDim.new(0, 4)
+			sidebarPadding.PaddingRight = UDim.new(0, 4)
+		end
+	end
 	utility.setupDrag(canvas, topbar.frame)
 
 
@@ -2270,32 +2426,26 @@ function library.new(config)
 		canvas:SetAttribute("resizing", nil)
 		setGrip(gripHovered and Color3.fromRGB(140, 140, 140) or Color3.fromRGB(60, 60, 60))
 	end))
-	topbar.nav.close.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch then
-			window:dialog({
-				title = "close window?",
-				body = "are you sure you want to unload the interface?",
-				type = "warning",
-				danger = true,
-				buttons = {
-					"no",
-					"yes",
-				},
-				callback = function(choice)
-					if choice == "yes" then
-						library:unload()
-					end
-				end,
-			})
-		end
+	topbar.nav.close.Activated:Connect(function()
+		window:dialog({
+			title = "close window?",
+			body = "are you sure you want to unload the interface?",
+			type = "warning",
+			danger = true,
+			buttons = {
+				"no",
+				"yes",
+			},
+			callback = function(choice)
+				if choice == "yes" then
+					library:unload()
+				end
+			end,
+		})
 	end)
 
-	topbar.nav.hide.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch then
-			window:toggle(false)
-		end
+	topbar.nav.hide.Activated:Connect(function()
+		window:toggle(false)
 	end)
 
 	library.window = window
@@ -2545,6 +2695,9 @@ function library.new(config)
 		end
 
 		window.isOpen = state
+		if window.touchToggle then
+			window.touchToggle.Visible = not state
+		end
 
 		local shadow = canvas:FindFirstChild("UIShadow")
 		if shadow then
@@ -2567,6 +2720,29 @@ function library.new(config)
 				)
 			},  Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 		end
+	end
+
+	if mobile then
+		local touchToggle = utility.create("TextButton", {
+			Name = "touchToggle",
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 16, 1, -16),
+			Size = UDim2.fromOffset(56, 56),
+			BackgroundColor3 = library.theme.accent,
+			Text = "UI",
+			TextColor3 = Color3.fromRGB(10, 10, 10),
+			TextScaled = true,
+			FontFace = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal),
+			Visible = false,
+			ZIndex = 100,
+			Parent = screen,
+		}, {
+			utility.create("UICorner", {CornerRadius = UDim.new(1, 0)}),
+		})
+		window.touchToggle = touchToggle
+		table.insert(library.connections, touchToggle.Activated:Connect(function()
+			window:toggle(true)
+		end))
 	end
 
 	function window:setIcon(image)
@@ -2835,10 +3011,11 @@ function library.new(config)
 		local tabBtn
 		local tabContent
 
-		tabBtn = utility.create("TextLabel", {
+		tabBtn = utility.create("TextButton", {
 			Visible = true,
 			TextColor3 = Color3.fromRGB(0, 0, 0),
 			Text = tabName,
+			AutoButtonColor = false,
 			AnchorPoint = Vector2.new(0, 0),
 			Name = "tab",
 			BackgroundTransparency = 0,
@@ -2939,12 +3116,8 @@ function library.new(config)
 			end
 		end)
 
-		tabBtn.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1
-				or input.UserInputType == Enum.UserInputType.Touch then
-				if not utility.isTop(tabBtn, input.Position.X, input.Position.Y) then return end
-				window:selectTab(tab)
-			end
+		tabBtn.Activated:Connect(function()
+			window:selectTab(tab)
 		end)
 
 
@@ -2992,6 +3165,7 @@ function library.new(config)
 
 			local selected = ""
 			local expanded = false
+			local scrollUnlockToken = 0
 			local multi = config.multi == true
 			local searchable = config.search == true
 			local picked = {}
@@ -3024,10 +3198,15 @@ function library.new(config)
 					ClipsDescendants = true,
 
 				}, {
-					utility.create("Frame", {
+					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
 						BackgroundTransparency = 1,
 						Name = "list",
+						CanvasSize = UDim2.new(),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollBarThickness = 3,
+						ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90),
 						Position = UDim2.new(0, 5, 0, 50),
 						Visible = true,
 						ZIndex = 1,
@@ -3150,6 +3329,7 @@ function library.new(config)
 
 			local optionsFrame = dropdownFrame.options
 			optionsFrame.Active = true
+			local startOverlaySync, stopOverlaySync = utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
 			local listFrame = optionsFrame.list 
 
 			local titleLabel = dropdownFrame.title
@@ -3449,6 +3629,12 @@ function library.new(config)
 				task.delay(0.12, function()
 					if expanded then
 						expanded = false
+						if library.popupOwner == dropdownFrame then
+							library.popupOwner = nil
+							library.popupFrame = nil
+							library.closePopup = nil
+						end
+						if stopOverlaySync then stopOverlaySync() end
 						update(true)
 					end
 				end)
@@ -3459,12 +3645,15 @@ function library.new(config)
 				local totalHeight = listHeight - (description and 0 or -10)
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
+				local desiredHeight = (description and 54 or 44) + (expanded and totalHeight or -15)
+				optionsFrame:SetAttribute("desiredHeight", desiredHeight)
+				optionsFrame:SetAttribute("expanded", expanded)
 				utility.tween(optionsFrame, 0.5, {
-					Size = stacked and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15)) or UDim2.new(0, 190, 1, expanded and totalHeight or -15)
+					Size = UDim2.new(0, stacked and (dropdownFrame.optionsAnchor and dropdownFrame.optionsAnchor.AbsoluteSize.X or optionsFrame.AbsoluteSize.X) or 190, 0, desiredHeight)
 				}, quint, out)
 
 				utility.tween(listFrame, 0.5, {
-					Size = expanded and UDim2.new(1, -10, 0, listHeight) or UDim2.new(1, -10, 0, 0)
+					Size = expanded and UDim2.new(1, -10, 0, math.max(0, desiredHeight - listFrame.Position.Y.Offset - 5)) or UDim2.new(1, -10, 0, 0)
 				}, quint, out)
 
 				utility.tween(chevron, 0.5, {
@@ -3545,7 +3734,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = library.theme.accent,
+							BackgroundColor3 = accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -3706,13 +3895,21 @@ function library.new(config)
 
 			local function toggleExpand()
 				expanded = not expanded
+				scrollUnlockToken += 1
+				local currentScrollUnlockToken = scrollUnlockToken
+				listFrame.ScrollingEnabled = false
 				if expanded then
+					task.delay(0.5, function()
+						if expanded and currentScrollUnlockToken == scrollUnlockToken and listFrame.Parent then
+							listFrame.ScrollingEnabled = true
+						end
+					end)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					utility.openRoom(optionsFrame)
+					if startOverlaySync then startOverlaySync() end
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
@@ -3721,7 +3918,7 @@ function library.new(config)
 				elseif library.popupOwner == dropdownFrame then
 					library.popupOwner = nil
 					library.popupFrame = nil
-					utility.closeRoom()
+					if stopOverlaySync then stopOverlaySync() end
 					library.closePopup = nil
 				end
 				update(true)
@@ -4154,7 +4351,7 @@ function library.new(config)
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 6, 0.5, 0),
 							Size = UDim2.new(0, 2, 0, 0),
-							BackgroundColor3 = library.theme.accent,
+							BackgroundColor3 = accent,
 							BorderSizePixel = 0,
 							ZIndex = 11,
 						}, {
@@ -4461,6 +4658,7 @@ function library.new(config)
 
 			local selected = ""
 			local expanded = false
+			local scrollUnlockToken = 0
 			local multi = config.multi == true
 			local searchable = config.search == true
 			local picked = {}
@@ -4493,10 +4691,15 @@ function library.new(config)
 					ClipsDescendants = true,
 
 				}, {
-					utility.create("Frame", {
+					utility.create("ScrollingFrame", {
 						AnchorPoint = Vector2.new(0, 0),
 						BackgroundTransparency = 1,
 						Name = "list",
+						CanvasSize = UDim2.new(),
+						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
+						ScrollBarThickness = 0,
+						ScrollBarImageColor3 = Color3.fromRGB(90, 90, 90),
 						Position = UDim2.new(0, 5, 0, 50),
 						Visible = true,
 						ZIndex = 1,
@@ -4618,6 +4821,7 @@ function library.new(config)
 
 			local optionsFrame = dropdownFrame.options
 			optionsFrame.Active = true
+			local startOverlaySync, stopOverlaySync = utility.attachDropdownOverlay(dropdownFrame, optionsFrame)
 			local listFrame = optionsFrame.list 
 
 			local titleLabel = dropdownFrame.title
@@ -4872,6 +5076,12 @@ function library.new(config)
 				task.delay(0.12, function()
 					if expanded then
 						expanded = false
+						if library.popupOwner == dropdownFrame then
+							library.popupOwner = nil
+							library.popupFrame = nil
+							library.closePopup = nil
+						end
+						if stopOverlaySync then stopOverlaySync() end
 						update(true)
 					end
 				end)
@@ -4882,12 +5092,15 @@ function library.new(config)
 				local totalHeight = listHeight - (description and 0 or -10)
 
 				local stacked = dropdownFrame:GetAttribute("stacked")
+				local desiredHeight = (description and 54 or 44) + (expanded and totalHeight or -15)
+				optionsFrame:SetAttribute("desiredHeight", desiredHeight)
+				optionsFrame:SetAttribute("expanded", expanded)
 				utility.tween(optionsFrame, 0.5, {
-					Size = stacked and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15)) or UDim2.new(0, 190, 1, expanded and totalHeight or -15)
+					Size = UDim2.new(0, stacked and (dropdownFrame.optionsAnchor and dropdownFrame.optionsAnchor.AbsoluteSize.X or optionsFrame.AbsoluteSize.X) or 190, 0, desiredHeight)
 				}, quint, out)
 
 				utility.tween(listFrame, 0.5, {
-					Size = expanded and UDim2.new(1, -10, 0, listHeight) or UDim2.new(1, -10, 0, 0)
+					Size = expanded and UDim2.new(1, -10, 0, math.max(0, desiredHeight - listFrame.Position.Y.Offset - 5)) or UDim2.new(1, -10, 0, 0)
 				}, quint, out)
 
 				utility.tween(chevron, 0.5, {
@@ -4968,7 +5181,7 @@ function library.new(config)
 						}),
 						utility.create("Frame", {
 							Name = "bar",
-							BackgroundColor3 = library.theme.accent,
+							BackgroundColor3 = accent,
 							BorderSizePixel = 0,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, 7, 0.5, 0),
@@ -5127,13 +5340,21 @@ function library.new(config)
 
 			local function toggleExpand()
 				expanded = not expanded
+				scrollUnlockToken += 1
+				local currentScrollUnlockToken = scrollUnlockToken
+				listFrame.ScrollingEnabled = false
 				if expanded then
+					task.delay(0.5, function()
+						if expanded and currentScrollUnlockToken == scrollUnlockToken and listFrame.Parent then
+							listFrame.ScrollingEnabled = true
+						end
+					end)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
-					utility.openRoom(optionsFrame)
+					if startOverlaySync then startOverlaySync() end
 					library.closePopup = function()
 						if expanded then
 							toggleExpand()
@@ -5142,7 +5363,7 @@ function library.new(config)
 				elseif library.popupOwner == dropdownFrame then
 					library.popupOwner = nil
 					library.popupFrame = nil
-					utility.closeRoom()
+					if stopOverlaySync then stopOverlaySync() end
 					library.closePopup = nil
 				end
 				update(true)
@@ -5252,13 +5473,15 @@ function library.new(config)
 				Size = UDim2.new(1, 0, 0, (description and 54 or 44)),
 				BackgroundColor3 = Color3.fromRGB(15, 15, 15),
 			}, {
-				utility.create("Frame", {
+				utility.create("TextButton", {
 					Name = "toggleBg",
 
 					Position = UDim2.new(1, -51, 0.5, -12),
 					Size = UDim2.new(0, 44, 0, 24),
 
 					BackgroundColor3 = enabled and library.theme.accent or Color3.fromRGB(25, 25, 25),
+					Text = "",
+					AutoButtonColor = false,
 				}, {
 					utility.create("Frame", {
 						Name = "knob",
@@ -5349,12 +5572,8 @@ function library.new(config)
 				end
 			end
 
-			toggleBg.InputBegan:Connect(function(input)
-				if not utility.isTop(toggleBg, input.Position.X, input.Position.Y) then return end
-				if input.UserInputType == Enum.UserInputType.MouseButton1
-					or input.UserInputType == Enum.UserInputType.Touch then
-					update(not enabled)
-				end
+			toggleBg.Activated:Connect(function()
+				update(not enabled)
 			end)
 
 			update(enabled, true)
@@ -6289,7 +6508,7 @@ function library.new(config)
 			local duration = config.duration or 1
 			local hint = config.text or "hold"
 			local accent = library.theme.accent
-			local ink = utility.contrast(library.theme.accent)
+			local ink = utility.contrast(accent)
 			local quart = Enum.EasingStyle.Quart
 			local out = Enum.EasingDirection.Out
 
@@ -6306,7 +6525,7 @@ function library.new(config)
 			local fill = utility.create("Frame", {
 				Name = "fill",
 				Size = UDim2.new(0, 0, 1, 0),
-				BackgroundColor3 = library.theme.accent,
+				BackgroundColor3 = accent,
 				BorderSizePixel = 0,
 				ClipsDescendants = true,
 				ZIndex = 12,
@@ -6317,7 +6536,7 @@ function library.new(config)
 
 			local glow = utility.create("UIShadow", {
 				Name = "glow",
-				Color = library.theme.accent,
+				Color = accent,
 				Transparency = 1,
 				BlurRadius = UDim.new(0, 18),
 				Spread = UDim2.new(0, 0, 0, 0),
@@ -8997,7 +9216,7 @@ function library.new(config)
 					Position = UDim2.new(0, 0, 1, 0),
 					Size = UDim2.fromOffset(0, 2),
 					BorderSizePixel = 0,
-					BackgroundColor3 = library.theme.accent,
+					BackgroundColor3 = accent,
 					ZIndex = 12,
 					Parent = bar,
 				}, {
@@ -9884,6 +10103,7 @@ function library.new(config)
 	local currentResults = {}
 	local white = Color3.fromRGB(255,255,255)
 	local gray = Color3.fromRGB(100,100,100)
+	local accent = Color3.fromRGB(255,195,9)
 	local medium = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
 	local regular = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 
@@ -10046,7 +10266,7 @@ function library.new(config)
 
 	local function flash(frame)
 		local stroke = utility.create("UIStroke", {
-			Color = library.theme.accent,
+			Color = accent,
 			Thickness = 1.5,
 			Transparency = 0,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -10164,7 +10384,7 @@ function library.new(config)
 			}),
 			utility.create("Frame", {
 				Name = "bar",
-				BackgroundColor3 = library.theme.accent,
+				BackgroundColor3 = accent,
 				BorderSizePixel = 0,
 				AnchorPoint = Vector2.new(0,0.5),
 				Position = UDim2.new(0,6,0.5,0),
@@ -10423,7 +10643,7 @@ function library.new(config)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 6, 0.5, -6),
 			Size = UDim2.fromOffset(6, 6),
-			BackgroundColor3 = library.theme.accent,
+			BackgroundColor3 = accent,
 			BorderSizePixel = 0,
 			Visible = false,
 			ZIndex = 16,
@@ -11454,7 +11674,7 @@ function library.new(config)
 				end
 				recount()
 			end
-			
+
 			function object:clear()
 				for name in rows do
 					object:remove(name)
@@ -11525,7 +11745,7 @@ function library.new(config)
 				if not cleanName then return false end
 				return isfile(getPath(cleanName)) == true
 			end
-			
+
 			local function getConfigFiles()
 				local targetFolder = configFolder:gsub("\\", "/"):gsub("^%./", ""):gsub("^/+", ""):gsub("/+$", ""):lower()
 
@@ -11667,7 +11887,7 @@ function library.new(config)
 								end
 								task.wait(0.15)
 							end
-							
+
 							task.wait(1)
 
 							object:remove(name)
@@ -11723,7 +11943,7 @@ function library.new(config)
 							end
 							task.wait(0.15)
 						end
-						
+
 						task.wait(1)
 
 						if not rows[cleanName] then
@@ -11753,7 +11973,7 @@ function library.new(config)
 					doSave()
 				end
 			end)
-			
+
 			task.spawn(function()
 				task.wait(0.1)
 
@@ -12415,7 +12635,7 @@ function library.new(config)
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0.5, 34),
 				Size = UDim2.fromOffset(0, 2),
-				BackgroundColor3 = library.theme.accent,
+				BackgroundColor3 = accent,
 				BorderSizePixel = 0,
 				ZIndex = 205,
 				Parent = brand,
@@ -12506,7 +12726,7 @@ function library.new(config)
 
 		local fill = utility.create("Frame", {
 			Name = "fill",
-			BackgroundColor3 = library.theme.accent,
+			BackgroundColor3 = accent,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Size = UDim2.fromScale(0, 1),
@@ -12820,90 +13040,6 @@ function library.new(config)
 	end
 
 	return window
-end
-
---------------------------------------
--- accent ----------------------------
---------------------------------------
-
-library.accentCallbacks = {}
-
-local function sameColor(a, b)
-	return math.abs(a.R - b.R) < 0.002 and math.abs(a.G - b.G) < 0.002 and math.abs(a.B - b.B) < 0.002
-end
-
-function library:setAccent(color, instant)
-	if typeof(color) == "string" then
-		color = Color3.fromHex(color)
-	end
-	if typeof(color) ~= "Color3" then return end
-
-	local old = library.theme.accent
-	library.theme.accent = color
-	if sameColor(old, color) then return end
-
-	local window = library.window
-	if not window or not window.screen then return end
-
-	local oldInk, newInk = utility.contrast(old), utility.contrast(color)
-	local oldKnob, newKnob = utility.knob(old), utility.knob(color)
-
-	local function apply(inst, property, goal)
-		if instant then
-			inst[property] = goal
-		else
-			utility.tween(inst, 0.35, {[property] = goal}, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-		end
-	end
-
-	local function consider(inst)
-		-- color picker values are user colors, not accent
-		if inst.Name == "colorPicker" or inst:FindFirstAncestor("colorPicker") then return end
-
-		if inst:IsA("GuiObject") then
-			if sameColor(inst.BackgroundColor3, old) then
-				-- enabled toggle: knob color depends on accent contrast
-				if inst.Name == "toggleBg" then
-					local knob = inst:FindFirstChild("knob")
-					if knob then apply(knob, "BackgroundColor3", newKnob) end
-				end
-				apply(inst, "BackgroundColor3", color)
-			end
-		end
-
-		if inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
-			if sameColor(inst.ImageColor3, old) then
-				apply(inst, "ImageColor3", color)
-			end
-		end
-
-		if inst:IsA("TextLabel") or inst:IsA("TextButton") then
-			if sameColor(inst.TextColor3, old) then
-				apply(inst, "TextColor3", color)
-			elseif sameColor(inst.TextColor3, oldInk) and (inst.Name == "check" or inst:FindFirstAncestor("overlay")) then
-				-- text drawn on top of an accent fill (checkbox tick, hold button)
-				apply(inst, "TextColor3", newInk)
-			end
-		end
-
-		if inst:IsA("UIStroke") or inst:IsA("UIShadow") then
-			if sameColor(inst.Color, old) then
-				apply(inst, "Color", color)
-			end
-		end
-	end
-
-	for _, inst in window.screen:GetDescendants() do
-		consider(inst)
-	end
-
-	for _, callback in library.accentCallbacks do
-		task.spawn(callback, color, old)
-	end
-end
-
-function library:onAccentChanged(callback)
-	table.insert(library.accentCallbacks, callback)
 end
 
 
