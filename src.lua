@@ -336,7 +336,7 @@ function utility.makeRoom(popup)
 		local natural = scroll.AbsoluteCanvasSize.Y - (spacer.Visible and (spacer.Size.Y.Offset + gap()) or 0)
 		local bottom = popup.AbsolutePosition.Y
 			+ popup.AbsoluteSize.Y
-		- scroll.AbsolutePosition.Y
+			- scroll.AbsolutePosition.Y
 			+ scroll.CanvasPosition.Y
 			+ 12
 		local need = math.max(0, math.ceil(bottom - natural - gap()))
@@ -3076,6 +3076,10 @@ function library.new(config)
 			LayoutOrder = tabOrder,
 			Parent = sidebar.list,
 		}, {
+			utility.create("UIScale", {
+				Name = "scale",
+				Scale = 0.9,
+			}),
 			utility.create("ImageLabel", {
 				Visible = true,
 				AnchorPoint = Vector2.new(0, 0.5),
@@ -3160,6 +3164,30 @@ function library.new(config)
 		tab.list = tabContent.list
 
 		table.insert(tabs, tab)
+
+		local scale = tabBtn.scale
+		local icon = tabBtn.icon
+		local label = tabBtn.label
+
+		tabBtn.BackgroundTransparency = 1
+		icon.ImageTransparency = 1
+		label.TextTransparency = 1
+
+		utility:tween(tabBtn, {
+			BackgroundTransparency = 0,
+		}, 0.25)
+
+		utility:tween(icon, {
+			ImageTransparency = 0,
+		}, 0.25)
+
+		utility:tween(label, {
+			TextTransparency = 0,
+		}, 0.25)
+
+		utility:tween(scale, {
+			Scale = 1,
+		}, 0.25)
 
 		task.defer(function()
 			if not currentTab or #tabs == 1 then
@@ -3775,7 +3803,7 @@ function library.new(config)
 				local stacked = dropdownFrame:GetAttribute("stacked")
 				utility.tween(optionsFrame, 0.5, {
 					Size = stacked
-						and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
 						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
@@ -4048,7 +4076,7 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					
+
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -4060,7 +4088,7 @@ function library.new(config)
 				else
 					listFrame.ScrollingEnabled = false
 					listFrame.ScrollBarImageTransparency = 1
-				
+
 					if library.popupOwner == dropdownFrame then
 						library.popupOwner = nil
 						library.popupFrame = nil
@@ -5419,7 +5447,7 @@ function library.new(config)
 				local stacked = dropdownFrame:GetAttribute("stacked")
 				utility.tween(optionsFrame, 0.5, {
 					Size = stacked
-						and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
+							and UDim2.new(1, -16, 0, (description and 54 or 44) + (expanded and totalHeight or -15))
 						or UDim2.new(0, 190, 1, expanded and totalHeight or -15),
 				}, quint, out)
 
@@ -5690,7 +5718,7 @@ function library.new(config)
 					if library.closePopup and library.popupOwner ~= dropdownFrame then
 						library.closePopup()
 					end
-					
+
 					library.popupOwner = dropdownFrame
 					library.popupFrame = optionsFrame
 					utility.openRoom(optionsFrame)
@@ -6533,7 +6561,7 @@ function library.new(config)
 					local scale = displayLabel.TextBounds.X / full
 					local textStart = displayLabel.AbsolutePosition.X
 						+ displayLabel.AbsoluteSize.X
-					- displayLabel.TextBounds.X
+						- displayLabel.TextBounds.X
 					if input.Position.X < textStart + lowWidth * scale then
 						side = "low"
 					end
@@ -10414,9 +10442,9 @@ function library.new(config)
 					local mark = #library.connections
 					local result = method(self, config, ...)
 					local flag = type(config) == "table"
-						and config.flag ~= nil
-						and type(result) == "table"
-						and tostring(config.flag)
+							and config.flag ~= nil
+							and type(result) == "table"
+							and tostring(config.flag)
 						or nil
 					if flag then
 						library:registerFlag(flag, key, result)
@@ -11371,7 +11399,7 @@ function library.new(config)
 				entry.frame.Parent
 				and (
 					string.find(string.lower(entry.title), query, 1, true)
-						or string.find(string.lower(entry.description), query, 1, true)
+					or string.find(string.lower(entry.description), query, 1, true)
 				)
 			then
 				table.insert(currentResults, entry)
@@ -11484,7 +11512,7 @@ function library.new(config)
 			and window.isOpen
 			and (
 				userInputService:IsKeyDown(Enum.KeyCode.LeftControl)
-					or userInputService:IsKeyDown(Enum.KeyCode.RightControl)
+				or userInputService:IsKeyDown(Enum.KeyCode.RightControl)
 			)
 		then
 			window:openSearch()
@@ -12860,7 +12888,7 @@ function library.new(config)
 					"./" .. targetFolder,
 					targetFolder .. "/",
 					"./" .. targetFolder .. "/",
-					}) do
+				}) do
 					local ok, files = pcall(listfiles, tryPath)
 					if ok and type(files) == "table" and next(files) ~= nil then
 						local matched = {}
