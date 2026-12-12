@@ -42,6 +42,14 @@ all of these go inside the table you pass to `library.new`. none of them are req
 | `loader` | a table, or `true` | no loader | plays a loading animation before the window shows up. see loaders |
 | `configFolder` | text | nothing | the folder name the config box keeps its configs in |
 
+**library.onUnload listener**
+
+```lua
+library.onUnload:Connect(function()
+    print("library unloaded")
+end)
+```
+
 #### title, icon or both
 
 `display` picks what goes in the top left corner:
@@ -522,13 +530,20 @@ foldable sections also have `collapse()`, `expand()`, `toggle()` and `collapsed(
 groupboxes are boxes with a title that sit side by side in two columns, left and right. they're great for packing a lot of stuff into one tab without it being a long scroll.
 
 ```lua
-local farming = tab:createGroupbox({title = "farming", side = "left"})
-farming:createDropdown({title = "weapon", options = {"sword", "bow"}})
-farming:createSlider({title = "range", min = 5, max = 50})
-
-local auto = tab:createGroupbox({title = "auto", side = "right"})
-auto:createToggle({title = "auto farm level"})
+local box = tab:createGroupbox({
+	title = "title",
+	side = "left",          
+	collapsible = true,    
+	collapsed = false,      
+	toggle = {              
+		flag = "title_enabled",
+		default = false,
+		type = "toggle",    
+		callback = function(enabled) end,
+	},
+})
 ```
+
 
 - `side` is `"left"` or `"right"`. if you leave it out, it goes on the left. more boxes on the same side stack downwards.
 
@@ -539,6 +554,8 @@ auto:createToggle({title = "auto farm level"})
 - groupboxes fold the same way sections do: `collapsible = true`, `collapsed = true`, and `collapse()`, `expand()`, `toggle()`, `collapsed()`.
 
 - `setTitle(text)` renames it.
+
+- toggle table is purely optional. it can be either "checkbox" or "toggle" with "toggle" as default.
 
 ## sub-tabs
 
@@ -667,4 +684,24 @@ both give you a controller (from `window.loader`, or from `window:showLoader(opt
 local loader = window:showLoader({type = "terminal", manual = true, steps = {"connecting"}})
 loader:setProgress(0.5, "downloading settings")
 loader:finish()
+```
+
+## toggle table
+same structure on groupbox, slider, input and keybind: `flag`, `default`, `type`, `callback`. all are optional. `toggle = true` gives a plain switch that starts off. There is no title or description.
+ 
+```lua
+local speed = box:createSlider({
+	title = "walk speed",
+	flag = "walk_value",
+	min = 16, max = 80, default = 32,
+	toggle = {
+		flag = "walk_enabled",
+		callback = function(enabled) end,
+	},
+	callback = function(value) end,
+})
+```
+```lua
+element:enabled()               -- boolean
+element:setEnabled(true)        -- add a second argument `true` to skip the callback
 ```
