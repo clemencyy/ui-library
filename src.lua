@@ -3173,22 +3173,21 @@ function library.new(config)
 		icon.ImageTransparency = 1
 		label.TextTransparency = 1
 
-		utility:tween(tabBtn, {
+		utility.tween(tabBtn, 0.25, {
 			BackgroundTransparency = 0,
-		}, 0.25)
+		})
 
-		utility:tween(icon, {
+		utility.tween(icon, 0.25, {
 			ImageTransparency = 0,
-		}, 0.25)
+		})
 
-		utility:tween(label, {
+		utility.tween(label, 0.25, {
 			TextTransparency = 0,
-		}, 0.25)
+		})
 
-		utility:tween(scale, {
+		utility.tween(scale, 0.25, {
 			Scale = 1,
-		}, 0.25)
-
+		})
 		task.defer(function()
 			if not currentTab or #tabs == 1 then
 				window:selectTab(tab)
